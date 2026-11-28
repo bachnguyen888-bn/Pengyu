@@ -1,6 +1,6 @@
-/* Pengyu: one stylesheet, no build step. Three materials only: paper (the ground, with faint grain and
-   hand-drawn ink), glossy plastic (Pengu and the train's paint, drawn in js/pengyu/art.js) and soft clay
-   (only on things you can press). Light only, one column, mobile first.
+/* Pengyu: one stylesheet, no build step. Materials: paper (the ground, with faint grain and hand-drawn
+   ink), a still blue sky behind Today, warm frosted glass (the tab bar, pills and the cards that float
+   over the sky) and chunky coral (the one primary action). Light only, one column, mobile first.
    Sections: 1. Fonts  2. Tokens  3. Base and type  4. Glass  5. Components  6. Shell  7. Today
    8. Sheets  9. Plan  10. Pengu tab  11. History  12. 404 page  13. Motion, transparency and print
    Every colour is a token in section 2; contrast notes are measured against the surface named. */
@@ -36,6 +36,13 @@
   --sun: #FFCE3A;           /* charcoal on it is 10:1 */
   --sun-2: #FFE07A;
   --sun-3: #FF9A52;
+  --sky: #7FC4E8;           /* the top of Today's sky; charcoal on it is 7.9:1 (no text sits on it) */
+  --sky-2: #A8D8EA;         /* the pale sky near the ground */
+  --glass: rgba(255, 252, 247, 0.88);        /* frosted cards over the sky: warm white, never dark */
+  --glass-chrome: rgba(255, 252, 247, 0.74); /* the tab bar and pills */
+  --glass-solid: #FFFCF7;   /* where blur is unsupported or unwanted: solid warm white */
+  --blur: 12px;             /* always subtle: 8 to 16px */
+  --coral-edge: #C2391F;    /* the thick bottom edge of a coral button */
   --pengu-hi: #FDE6F3;
   --pengu: #F7BFDF;
   --pengu-shade: #E99BCB;
@@ -99,18 +106,21 @@ html:not(.js) .js-only { display: none !important; }
 .py-wordmark { font-size: clamp(3.4rem, 17vw, 5.4rem); font-weight: 900; letter-spacing: -0.03em; line-height: 1; text-transform: uppercase; color: #FFFFFF; transform: skewX(-8deg); }
 .py-wordmark.is-ink { color: var(--ink); font-size: 2.5rem; }
 
-/* ---------- 4. Soft clay surfaces: only on things you can press. Solid, never blurred (the class names are older) ---------- */
+/* ---------- 4. Glass and chunky coral. Liquid glass in Pengyu's palette is the founder's direction: warm
+   white, softly frosted, behind chrome and card surfaces only (ink text on top), solid where blur is
+   unsupported. Coral buttons have a thick darker bottom edge that compresses on press. ---------- */
 .glass, .glass-coral, .glass-pink { position: relative; isolation: isolate; overflow: hidden; }
 .glass {
-  background: rgba(255, 255, 255, 0.55);
-  border: 1px solid rgba(255, 255, 255, 0.7);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), inset 0 -10px 18px rgba(43, 38, 40, 0.04), 0 10px 28px -14px rgba(43, 38, 40, 0.3);
+  background: var(--glass-chrome);
+  -webkit-backdrop-filter: blur(var(--blur)); backdrop-filter: blur(var(--blur));
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 0 0 1px rgba(43, 38, 40, 0.1), 0 10px 28px -14px rgba(43, 38, 40, 0.3);
 }
 .glass-coral {
-  background: linear-gradient(180deg, #FF8768 0%, var(--coral) 52%, #F45E3D 100%);
-  border: 1px solid rgba(255, 255, 255, 0.45);
+  background: var(--coral);
+  border: 0;
   color: var(--ink);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6), inset 0 -10px 18px rgba(194, 57, 31, 0.2), 0 14px 34px -10px rgba(255, 107, 74, 0.55);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.35), 0 4px 0 var(--coral-edge);
 }
 .glass-pink {
   background: radial-gradient(circle at 34% 26%, var(--pengu-hi) 0%, var(--pengu) 52%, var(--pengu-shade) 100%);
@@ -125,10 +135,13 @@ html:not(.js) .js-only { display: none !important; }
   opacity: 0.35; pointer-events: none;
   transition: transform 260ms var(--spring);
 }
-.glass-coral::before { opacity: 0.45; }
+.glass-coral::before { display: none; }   /* flat and chunky: the depth is the bottom edge */
 /* Pressed: squash to 97% in 120ms, highlight 2px lower; spring back out in about 260ms. */
 button.glass, button.glass-coral, button.glass-pink { transition: transform 260ms var(--spring); }
-button.glass:active:not([aria-disabled="true"]), button.glass-coral:active:not([aria-disabled="true"]), button.glass-pink:active { transform: scale(0.97); transition: transform 120ms var(--ease-out); }
+button.glass:active:not([aria-disabled="true"]), button.glass-pink:active { transform: scale(0.97); transition: transform 120ms var(--ease-out); }
+/* A coral button is physical: pressed, it sinks 3px onto its edge. */
+button.glass-coral, .btn.btn-primary { transition: transform 160ms var(--ease-out), box-shadow 160ms var(--ease-out); }
+button.glass-coral:active:not([aria-disabled="true"]), .btn.btn-primary:active:not(:disabled):not([aria-disabled="true"]) { transform: translateY(3px); box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.35), 0 1px 0 var(--coral-edge); transition-duration: 80ms; }
 button:active.glass::before, button:active.glass-coral::before, button:active.glass-pink::before { transform: translateY(2px); transition: transform 120ms var(--ease-out); }
 /* Every other button and tab answers a press the same way: a small squash in 120ms, back in about 200ms. */
 .btn, .tabbar-btn, .py-swatch { transition: transform 200ms var(--ease-out); }
@@ -142,7 +155,7 @@ button:active.glass::before, button:active.glass-coral::before, button:active.gl
   font-weight: 600; line-height: 1.2; text-decoration: none; text-align: center;
 }
 .btn:disabled, .btn[aria-disabled="true"] { opacity: 0.45; cursor: not-allowed; }
-.btn-primary { background: linear-gradient(180deg, #FF8768 0%, var(--coral) 52%, #F45E3D 100%); color: var(--ink); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6), 0 10px 26px -12px rgba(255, 107, 74, 0.6); }
+.btn-primary { background: var(--coral); color: var(--ink); box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.35), 0 4px 0 var(--coral-edge); }
 .btn-secondary { background: var(--card); color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--ink); }
 .btn-ghost { background: transparent; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
 .btn-danger { background: var(--danger); color: #FFFFFF; }
@@ -180,12 +193,15 @@ button:active.glass::before, button:active.glass-coral::before, button:active.gl
 .toast.is-leaving { opacity: 0; transform: translateY(-8px); transition: opacity 180ms, transform 180ms; }
 @keyframes py-toast-in { from { opacity: 0; transform: translateY(-12px) scale(0.98); } to { opacity: 1; transform: none; } }
 .py-art { display: block; height: auto; user-select: none; -webkit-user-select: none; }
-.py-toast-art { width: 40px; flex: none; }
+.py-pengu-art { overflow: visible; }   /* a tall hat may rise past Pengu's own canvas */
+/* "Gym Lover" and the dumbbells show only where Pengu stands 120px tall or more (art spec). */
+.py-art.is-small .py-gym, .py-art.is-small .py-gym-bell { display: none; }
+.py-toast-art { width: 48px; flex: none; }
 /* Pengu's moving parts (motion.js): every part turns around its own anchor. */
 .py-pengu { transform-box: fill-box; transform-origin: 50% 100%; }
 .py-eye { transform-box: fill-box; transform-origin: 50% 50%; }
-.py-flipper-l { transform-box: fill-box; transform-origin: 85% 6%; }
-.py-flipper-r { transform-box: fill-box; transform-origin: 15% 6%; }
+.py-flipper-l { transform-box: fill-box; transform-origin: 95% 10%; }
+.py-flipper-r { transform-box: fill-box; transform-origin: 5% 10%; }
 .py-scarf-tail { transform-box: fill-box; transform-origin: 40% 0; }
 .py-scarf-tail.is-wind { transform-origin: 100% 40%; }
 .py-belly-glow { transform-box: fill-box; }
@@ -209,8 +225,8 @@ button:active.glass::before, button:active.glass-coral::before, button:active.gl
 .py-view-title { padding-top: var(--s2); font-size: 2.125rem; line-height: 2.5rem; font-weight: 700; letter-spacing: -0.02em; }
 .py-section-title { font-size: 1.125rem; font-weight: 600; line-height: 1.3; }
 /* Pengu is on every screen: beside the title in History and Settings, and at the top of the plan. */
-.py-view-head { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--s3); }
-.py-head-art { flex: none; width: 48px; margin-left: auto; }
+.py-view-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 0 var(--s3); }   /* with large text Pengu moves under the title */
+.py-head-art { flex: none; width: 72px; margin-left: auto; }   /* the host of the screen, not a detail */
 .nojs { display: grid; gap: var(--s3); padding-top: var(--s6); }
 /* Splash: PENGYU on the splash orange, once per session. */
 .py-splash { position: fixed; inset: 0; z-index: 200; display: none; place-items: center; background: var(--splash); transition: opacity 260ms var(--ease-out); }
@@ -221,7 +237,7 @@ html.is-splash .py-splash { display: grid; }
 .tabbar {
   position: fixed; z-index: 50; left: 50%; bottom: calc(10px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%);
   width: min(406px, calc(100% - 24px)); border-radius: 24px;
-  background: linear-gradient(rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0.55)), var(--paper);   /* solid: nothing shows through, and nothing is blurred */
+  background: var(--glass-chrome);   /* frosted warm white over the sky or the paper (.glass) */
 }
 .tabbar-list { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: 8px; }
 .tabbar-btn {
@@ -231,32 +247,53 @@ html.is-splash .py-splash { display: grid; }
 .tabbar-btn .icon { width: 24px; height: 24px; }
 .tabbar-btn span { max-width: 100%; padding: 0 3px; text-align: center; overflow-wrap: anywhere; }
 .tabbar-btn[aria-current="page"] { color: var(--ink); }
-.tabbar-btn[aria-current="page"]::after { content: ""; position: absolute; bottom: 6px; left: 50%; width: 5px; height: 5px; margin-left: -2.5px; border-radius: 50%; background: var(--coral); }
+.tabbar-btn[aria-current="page"] .icon { color: var(--coral-ink); }
+.tabbar-btn[aria-current="page"]::after { content: ""; position: absolute; bottom: 4px; left: 50%; width: 26px; height: 5px; margin-left: -13px; border-radius: 3px 4px 3px 4px; background: var(--coral); }
 .tabbar-btn:focus-visible { outline-offset: -4px; border-radius: 20px; }
 .app.is-planning ~ .tabbar { display: none; }
 
 /* ---------- 7. Today: "good evening." → the route → the count → Begin ---------- */
 .py-today { display: grid; gap: var(--s3); }
+/* The sky: bright blue with soft clouds and the sun, behind the stage. A still picture, always: nothing
+   drifts. No words sit on it: the greeting is on a paper tag, everything else on glass. */
+.py-sky { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; background: linear-gradient(180deg, var(--sky) 0%, var(--sky-2) 78%, #C4E4EF 100%); }
+.py-sky svg { position: absolute; height: auto; }
+.py-sky-sun { top: -34px; left: calc(50% + min(50vw, 215px) - 104px); width: 150px; }
+.py-cloud { opacity: 0.86; }
+.py-cloud.is-a { top: 74px; left: calc(50% + 34px); width: 128px; }
+.py-cloud.is-b { top: 30%; left: calc(50% - min(50vw, 215px) - 46px); width: 112px; opacity: 0.74; }
+.py-cloud.is-c { top: 52%; left: calc(50% + min(50vw, 215px) - 70px); width: 124px; opacity: 0.8; }
+.py-cloud.is-d { bottom: 132px; left: calc(50% - 150px); width: 150px; opacity: 0.9; }
+.py-cloud.is-e { bottom: 96px; left: calc(50% + 40px); width: 104px; opacity: 0.72; }
 .py-topbar { display: flex; align-items: center; justify-content: space-between; min-height: 44px; }
 .py-fishpill { display: inline-flex; align-items: center; gap: 6px; height: 38px; padding: 0 16px 0 12px; border-radius: var(--r-pill); font-weight: 600; font-variant-numeric: tabular-nums; }
-.py-fishpill .icon { width: 22px; height: 22px; color: var(--coral-ink); }
+.py-fishpill.glass { padding-left: 6px; }
+.py-fishpill .icon { width: 28px; height: 28px; padding: 4px; border-radius: 50%; background: var(--coral); color: var(--ink); stroke-width: 2.2; }   /* ink on coral: 5.3:1 */
 .py-fish-n { display: inline-block; min-width: 1ch; }
 .py-avatar-btn { width: 44px; height: 44px; padding: 0; border-radius: 50%; display: grid; place-items: center; }
 .py-avatar-btn svg { width: 38px; margin-top: 7px; }
-.py-greet { font-size: 2.125rem; line-height: 2.5rem; font-weight: 700; letter-spacing: -0.02em; overflow-wrap: anywhere; }   /* "afternoon." at 200% text on a narrow phone */
-/* The stage: the one dark card, with a warm lift where the train rides. */
+.py-greet { justify-self: start; max-width: 100%; padding: 0 12px 1px; border: 2.5px solid var(--ink); border-radius: 14px 17px 13px 16px / 16px 13px 17px 14px; background: var(--paper); box-shadow: 3px 3px 0 var(--ink); font-size: 2.125rem; line-height: 2.5rem; font-weight: 700; letter-spacing: -0.02em; overflow-wrap: anywhere; }   /* "afternoon." at 200% text on a narrow phone */
+/* The stage: a frosted warm-white card floating over the sky, in a hand-drawn ink outline. Ink text on it
+   stays 4.5:1 or better over the bluest sky (coral-ink 4.9:1, ink-2 6.5:1). */
 .py-stage {
   position: relative; display: grid; gap: var(--s3); padding: 16px 14px 14px;
   border: 2.5px solid var(--ink); border-radius: 22px 25px 21px 24px / 24px 21px 25px 22px;   /* drawn by hand: no two corners alike */
-  background: var(--stage); color: var(--on-stage);
+  background: var(--glass); color: var(--on-stage);
+  -webkit-backdrop-filter: blur(var(--blur)); backdrop-filter: blur(var(--blur));
   box-shadow: 4px 4px 0 var(--ink); contain: paint;
 }
-.py-streak-chip { justify-self: start; display: inline-flex; align-items: baseline; gap: 6px; padding: 4px 12px; border-radius: var(--r-pill); background: var(--paper-2); color: var(--on-stage); font-size: 0.8125rem; font-weight: 600; }
+/* The week streak, worn proudly: a sunny sticker in an ink line. */
+.py-streak-chip { justify-self: start; display: inline-flex; align-items: baseline; gap: 6px; padding: 3px 12px; border: 2px solid var(--ink); border-radius: var(--r-pill); background: var(--sun); color: var(--ink); font-size: 0.875rem; font-weight: 700; transform: rotate(-1.5deg); }
+.py-streak-chip strong { font-size: 1.0625rem; line-height: 1; }
 .py-streak-chip strong { font-variant-numeric: tabular-nums; }
 /* The route: the train rides a hand-drawn rail; the stations sit on the route line below. Stations and
    the train share --at, from 0 (the depot) to 1 (the last station). The train is --tw wide and its front
    is --front from its left edge, so its front stops right above the station it has reached. */
-.py-route-wrap { --th: 72px; --tw: calc(var(--th) * 1.786); --front: calc(var(--tw) * 0.96); position: relative; container-type: inline-size; height: calc(var(--th) + 22px + 2.5rem); }   /* station names grow with larger text */
+.py-route-wrap { --th: 92px; --tw: calc(var(--th) * 1.786); --front: calc(var(--tw) * 0.96); position: relative; container-type: inline-size; height: calc(var(--th) + 22px + 2.5rem); }   /* station names grow with larger text */
+/* The train is as big as its route allows: biggest at the depot with no stops yet, and no bigger than
+   before behind four stops or with the second car, where the stations need the room. */
+:where(.py-route-wrap).is-n4 { --th: 72px; }
+:where(.py-route-wrap).is-empty { --th: 104px; }
 .py-route-wrap.has-car2 { --th: 62px; --tw: calc(var(--th) * 2.452); --front: calc(var(--tw) * 0.9709); }
 /* No plan yet: only the depot sits on the route line, so the empty row for station names goes. */
 .py-route-wrap.is-empty { height: calc(var(--th) + 38px); }
@@ -270,13 +307,13 @@ html.is-splash .py-splash { display: grid; }
 .py-depot path { fill: rgba(43, 38, 40, 0.34); }
 .py-station { top: 0; display: grid; justify-items: center; gap: 3px; width: max-content; }   /* its own width: the last stop, 18px from the edge, must not squeeze its ring */
 .py-ring { width: 34px; height: 34px; overflow: visible; }
-.py-ring-line { fill: none; stroke: var(--line-strong); stroke-width: 2.4; stroke-linejoin: round; }
-.py-ring-fill { fill: var(--coral-strong); opacity: 0; transform-box: fill-box; transform-origin: 50% 50%; }
-.py-ring-check { fill: none; stroke: #FFFFFF; stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; opacity: 0; }
-.py-station.is-done .py-ring-line { stroke: var(--coral); }
+.py-ring-line { fill: var(--card); stroke: var(--line-strong); stroke-width: 2.4; stroke-linejoin: round; }
+.py-ring-fill { fill: var(--coral); opacity: 0; transform-box: fill-box; transform-origin: 50% 50%; }
+.py-ring-check { fill: none; stroke: var(--ink); stroke-width: 3.4; stroke-linecap: round; stroke-linejoin: round; opacity: 0; }   /* ink on coral, never white */
+.py-station.is-done .py-ring-line { stroke: var(--ink); stroke-width: 2.6; }
 .py-station.is-done .py-ring-fill, .py-station.is-done .py-ring-check { opacity: 1; }
 .py-station.is-done.is-arriving .py-ring-fill, .py-station.is-done.is-arriving .py-ring-check { opacity: 0; }
-.py-station.is-today .py-ring-line { stroke: var(--on-stage); stroke-width: 3; }
+.py-station.is-today .py-ring-line { fill: var(--coral-tint); stroke: var(--on-stage); stroke-width: 3; }
 .py-station.is-today .py-ring { filter: drop-shadow(0 0 5px rgba(255, 107, 74, 0.5)); }
 .py-station.is-missed .py-ring-line { stroke-dasharray: 3.2 3.4; }
 .py-stop-day { font-size: 0.8125rem; font-weight: 600; line-height: 1.2; color: var(--on-stage-2); white-space: nowrap; }
@@ -314,7 +351,9 @@ html.is-splash .py-splash { display: grid; }
   .py-station { top: 2px; }
 }
 @media (min-width: 400px) {
-  .py-route-wrap { --th: 84px; }
+  .py-route-wrap { --th: 100px; }
+  :where(.py-route-wrap).is-n4 { --th: 84px; }
+  :where(.py-route-wrap).is-empty { --th: 116px; }
   .py-route-wrap.has-car2 { --th: 72px; }
 }
 .py-count { font-size: 1.375rem; line-height: 1.75rem; font-weight: 600; color: var(--on-stage); }
@@ -353,8 +392,8 @@ html.is-splash .py-splash { display: grid; }
 /* After a log, or between planned days: the next stop and what it pays, then Pengu's next goal. */
 /* A first visit: the first goal, drawn (Pengu in the scarf) beside the plain math of a full week. */
 .py-first-goal { display: flex; align-items: center; gap: 12px; margin-top: 6px; padding: 4px 12px 4px 4px; border-radius: 18px; background: var(--paper-2); }
-.py-first-goal-pic { display: grid; place-items: center; flex: none; width: 46px; height: 46px; border-radius: 14px; background: var(--card); overflow: hidden; }
-.py-first-goal-pic svg { width: 42px; margin-top: 6px; }
+.py-first-goal-pic { display: grid; place-items: center; flex: none; width: 60px; height: 60px; border-radius: 16px; background: var(--card); overflow: hidden; }
+.py-first-goal-pic svg { width: 58px; margin-top: 10px; }
 /* A first visit packs a little closer, so the steps, the goal and "No account needed" fit a small phone. */
 .py-stage.is-first { gap: var(--s2); padding-bottom: 10px; }
 .py-stage.is-first .py-how { gap: 3px; margin-top: 6px; }
@@ -381,9 +420,15 @@ html.is-splash .py-splash { display: grid; }
   .py-stage { gap: 8px; padding-top: 10px; }
   .py-stage.is-full { gap: 4px; }
   .py-stage.is-full .py-onward { padding-top: 0; gap: 0; }
-  .py-route-wrap { --th: 56px; }
+  .py-route-wrap { --th: 76px; }
+  :where(.py-route-wrap).is-n4 { --th: 56px; }
   .py-route-wrap.has-car2 { --th: 48px; }
-  .py-stage.is-first .py-route-wrap { --th: 46px; }   /* room for the full first-screen heading and goal */
+  .py-stage.is-full .py-route-wrap { --th: 64px; }
+  .py-stage.is-full .py-route-wrap.is-n4 { --th: 56px; }
+  .py-stage.is-full .py-route-wrap.has-car2 { --th: 48px; }
+  .py-stage.is-first .py-route-wrap { --th: 56px; }   /* room for the full first-screen heading and goal */
+  .py-first-goal-pic { width: 50px; height: 50px; }
+  .py-first-goal-pic svg { width: 48px; margin-top: 8px; }
 }
 @media (max-width: 359px) {
   :root { --gutter: 12px; }
@@ -391,9 +436,10 @@ html.is-splash .py-splash { display: grid; }
   .py-stage { padding: 8px 10px; gap: 6px; }
   .py-stage.is-first { gap: 6px; }
   .py-stage.is-full { gap: 2px; }
-  .py-route-wrap { --th: 44px; }
+  .py-route-wrap, .py-stage.is-full .py-route-wrap, .py-stage.is-full .py-route-wrap.is-n4 { --th: 44px; }
   .py-stage.is-first .py-route-wrap { --th: 40px; }
-  .py-route-wrap.has-car2 { --th: 42px; }
+  .py-route-wrap.has-car2, .py-stage.is-full .py-route-wrap.has-car2 { --th: 42px; }
+  .py-first-goal-pic svg { margin-top: 6px; }
   .py-first-goal { gap: 8px; padding-right: 8px; }
   .py-first-goal-pic { width: 36px; height: 40px; }
   .py-first-goal-pic svg { width: 34px; }
@@ -431,7 +477,7 @@ dialog.py-sheet::backdrop { background: rgba(20, 18, 19, 0.42); }
 .py-reward-stop { margin-top: -6px; font-weight: 600; }
 .py-reward-goal { display: flex; align-items: center; gap: 14px; padding: 12px 14px; border-radius: 20px; background: rgba(255, 255, 255, 0.6); }
 .py-reward-goal-pic { display: grid; place-items: center; flex: none; width: 64px; height: 64px; border-radius: 16px; background: rgba(255, 255, 255, 0.75); overflow: hidden; }
-.py-reward-goal-pic svg { width: 54px; margin-top: 2px; }
+.py-reward-goal-pic svg { width: 62px; margin-top: 10px; }
 .py-reward-goal-pic.is-train svg { width: 60px; margin-top: 0; }
 .py-reward-goal-text { display: grid; gap: 2px; justify-items: start; min-width: 0; }
 .py-reward-goal-text .link { display: inline-flex; align-items: center; min-height: var(--tap); margin: -8px 0 -10px; text-align: left; }   /* "Preview on Pengu": a full 44px target */
@@ -443,9 +489,9 @@ dialog.py-sheet::backdrop { background: rgba(20, 18, 19, 0.42); }
 .py-reward-postcard .icon { flex: none; margin-top: 2px; color: var(--coral-ink); }
 /* The one-time Home Screen tip (iPhone Safari): a sunny card. */
 .py-tip .py-sheet-panel { background: var(--sun); }
-.py-tip-head { display: grid; grid-template-columns: minmax(0, 1fr) 64px; gap: var(--s3); align-items: center; }
+.py-tip-head { display: grid; grid-template-columns: minmax(0, 1fr) 84px; gap: var(--s3); align-items: center; }
 .py-tip-title { font-size: 1.375rem; line-height: 1.75rem; font-weight: 700; }
-.py-tip-art { width: 64px; }
+.py-tip-art { width: 84px; }
 .py-tip-steps { display: grid; gap: 10px; }
 .py-tip-steps li { display: flex; align-items: center; gap: 12px; font-size: 1.0625rem; }
 .py-tip-n { display: grid; place-items: center; width: 30px; height: 30px; flex: none; border-radius: 50%; background: rgba(255, 255, 255, 0.6); font-weight: 700; }
@@ -491,7 +537,7 @@ dialog.py-sheet::backdrop { background: rgba(20, 18, 19, 0.42); }
 .py-win-frame { --win: #3C4862; position: relative; padding: 10px; border-radius: 24px; background: var(--win); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), inset 0 -10px 18px rgba(0, 0, 0, 0.2), var(--shadow); }
 .py-win-view { position: relative; aspect-ratio: 16 / 10; border-radius: 14px; overflow: hidden; background: var(--paper-2); box-shadow: inset 0 0 0 2px var(--brass); }
 .py-win-scene { position: absolute; inset: 0; width: 100%; height: 100%; }
-.py-win-pengu { position: absolute; z-index: 1; left: 4%; bottom: -7%; width: 25%; overflow: visible; }
+.py-win-pengu { position: absolute; z-index: 1; left: 3%; bottom: -9%; width: 34%; overflow: visible; }
 .py-win-tap { position: absolute; inset: 10px; z-index: 1; border: 0; border-radius: 20px; background: transparent; cursor: pointer; }
 .py-win-tap:focus { outline: none; }
 .py-win-line { min-height: 2.8em; font-size: 1.0625rem; line-height: 1.4; font-weight: 600; }
@@ -560,8 +606,8 @@ dialog.py-sheet::backdrop { background: rgba(20, 18, 19, 0.42); }
 /* The Pengu tab's "Next unlock" card (scoped, so the plan's coral Next button keeps its own look). */
 section.py-next { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s3) var(--s4); padding: 16px; border-radius: var(--r-card); background: var(--card); box-shadow: var(--shadow); }
 section.py-next.is-ready { box-shadow: inset 0 0 0 2px var(--coral-strong), var(--shadow); }
-.py-next-art { display: grid; place-items: center; flex: none; width: 76px; height: 88px; border-radius: 20px; background: var(--paper-2); overflow: hidden; }
-.py-next-pengu { width: 56px; }
+.py-next-art { display: grid; place-items: center; flex: none; width: 88px; height: 100px; border-radius: 20px; background: var(--paper-2); overflow: hidden; }
+.py-next-pengu { width: 76px; }
 .py-next-train { width: 70px; }
 .py-next-text { display: grid; gap: 4px; justify-items: start; flex: 1 1 10rem; min-width: 0; }
 .py-next-name { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 1.25rem; line-height: 1.3; font-weight: 700; }
@@ -642,7 +688,7 @@ section.py-next.is-ready { box-shadow: inset 0 0 0 2px var(--coral-strong), var(
 .py-postcard-words { display: grid; gap: 4px; align-self: center; }
 .py-postcard-caption { font-size: 1.25rem; line-height: 1.3; font-weight: 700; }
 .py-postcard-meta { font-size: 0.875rem; color: var(--ink); }
-.py-postcard-pengu { display: block; width: 88px; }
+.py-postcard-pengu { display: block; width: 112px; margin-bottom: -18px; }
 .py-postcard-prop { position: absolute; top: 10px; right: 12px; width: 46px; height: 46px; }
 .py-share { display: grid; gap: 10px; padding: 16px; border-radius: 22px; background: var(--card); box-shadow: var(--shadow); }
 .py-share-h { font-size: 1.125rem; font-weight: 700; }
@@ -691,7 +737,7 @@ section.py-next.is-ready { box-shadow: inset 0 0 0 2px var(--coral-strong), var(
 /* ---------- 12. 404 and privacy pages ---------- */
 .not-found { min-height: 100vh; display: grid; place-items: center; padding: var(--s7) var(--gutter); text-align: center; }
 .not-found-inner { display: grid; gap: var(--s5); justify-items: center; max-width: 30rem; }
-.not-found-art { width: 140px; }
+.not-found-art { width: 180px; }
 .not-found h1 { font-size: 2.125rem; line-height: 2.5rem; font-weight: 700; letter-spacing: -0.02em; }
 .lead { font-size: 1.0625rem; color: var(--ink-2); }
 /* Privacy: plain words on paper, one card per question. */
@@ -700,7 +746,7 @@ section.py-next.is-ready { box-shadow: inset 0 0 0 2px var(--coral-strong), var(
 .doc-head { display: grid; gap: var(--s2); }
 .doc-top { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); }
 .doc-back { display: inline-flex; align-items: center; gap: 4px; min-height: var(--tap); padding: 0 16px 0 10px; border-radius: var(--r-pill); color: var(--ink); font-weight: 600; text-decoration: none; }
-.doc-art { width: 64px; }
+.doc-art { width: 88px; }
 .doc-head h1 { font-size: 2.125rem; line-height: 2.5rem; font-weight: 700; letter-spacing: -0.02em; }
 .doc-date { font-size: 0.875rem; color: var(--ink-2); }
 .doc-sec { display: grid; gap: var(--s2); padding: var(--s4); border-radius: var(--r-card); background: var(--card); box-shadow: var(--shadow); }
@@ -715,13 +761,17 @@ section.py-next.is-ready { box-shadow: inset 0 0 0 2px var(--coral-strong), var(
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 1ms !important; animation-delay: 0ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; }
 }
+/* Where blur is unsupported, glass is solid warm white: nothing ever shows through unblurred. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass, .tabbar, .py-stage { background: var(--glass-solid); }
+}
 /* When the viewer asks for less transparency, the soft surfaces turn fully solid. */
 @media (prefers-reduced-transparency: reduce) {
-  .glass { background: var(--card); }
+  .glass, .tabbar, .py-stage { background: var(--glass-solid); -webkit-backdrop-filter: none; backdrop-filter: none; }
   .glass-coral { background: var(--coral); }
   .glass-pink { background: var(--pengu); }
 }
 @media print {
-  .tabbar, .toasts, .py-splash { display: none !important; }
+  .tabbar, .toasts, .py-splash, .py-sky { display: none !important; }
   body { background: #FFFFFF; }
 }

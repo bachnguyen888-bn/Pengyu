@@ -5,7 +5,7 @@
 // labelled as one and never unlocks or spends anything. Distances are written in words: no bars, no rings.
 
 import * as S from './state.js';
-import { penguFigure, trainFigure, sceneFigure, glyph, PAINT_COLORS } from './art.js';
+import { penguFigure, trainFigure, sceneFigure, glyph, fitGym, PAINT_COLORS } from './art.js';
 import { bindPengu, showUnlock, reducedMotion } from './motion.js';
 import { h, icon, appFooter } from './ui.js';
 import { countTo, toast } from '../fx.js';
@@ -265,6 +265,7 @@ export function renderShop(root, rerender, { preview = '', fresh = false } = {})
     h('p', { class: 'py-shop-note' }, 'Prices never change, and nothing is random. Fish only come from planned workouts.'),
     appFooter()));
 
+  fitGym(scene);   // "Gym Lover" only where Pengu stands 120px tall or more
   const pengu = bindPengu(scene, { follow: true, hop: true });
   bound.push(pengu);
 

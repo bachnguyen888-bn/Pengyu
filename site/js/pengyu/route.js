@@ -15,7 +15,7 @@
 import * as S from './state.js';
 import { downloadIcs } from './ics.js';
 import { h, icon, weekday, monthDay, clock } from './ui.js';
-import { penguFigure, trainFigure, faceFigure, glyph } from './art.js';
+import { penguFigure, trainFigure, faceFigure, glyph, skyFigure } from './art.js';
 import { bindPengu, rollTrain, fillStation, sheetIn, sheetOut, rise, reducedMotion, fishToken } from './motion.js';
 import { wobblyLine, ring, check, softRect } from './ink.js';
 import { countTo, toast as fxToast } from '../fx.js';
@@ -588,6 +588,7 @@ export function renderToday(root, rerender, { onShop = () => {}, onPlan = () => 
   const streak = S.weekStreak();
 
   const view = h('div', { class: 'py-today' },
+    skyFigure(),   // behind everything: a still sky (pengu.css)
     h('div', { class: 'py-topbar' },
       h('p', { class: 'py-fishpill glass', 'aria-label': `${shownFish} Fish` }, icon('i-fish'), fishN, ' Fish'),
       h('button', { class: 'py-avatar-btn glass-pink', type: 'button', 'aria-label': 'Open Pengu', onclick: () => onShop() }, penguFigure(look, { pose: 'bust' }))),

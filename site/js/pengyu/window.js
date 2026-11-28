@@ -90,7 +90,7 @@ export function buildWindow(panel, close) {
   const view = h('div', { class: 'py-win-view' });
   // A tap on the picture shows the next view, as Next does; keyboards and screen readers use the buttons.
   const tapNext = h('button', { class: 'py-win-tap', type: 'button', tabindex: '-1', 'aria-hidden': 'true', onclick: () => step(1) });
-  const pengu = penguFigure(look, { cls: 'py-win-pengu', pose: 'bust' });
+  const pengu = penguFigure(look, { cls: 'py-win-pengu', pose: 'bust', mood: 'rest' });
   view.append(pengu);   // at the sill, above every view (pengu.css), clipped by the window
   frame.append(view, tapNext);
   const line = h('p', { class: 'py-win-line', id: 'py-win-line', 'aria-live': 'polite' });
