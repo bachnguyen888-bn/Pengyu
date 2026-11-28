@@ -199,6 +199,9 @@ button:active.glass::before, button:active.glass-coral::before, button:active.gl
 .py-toast-art { width: 48px; flex: none; }
 /* Pengu's moving parts (motion.js): every part turns around its own anchor. */
 .py-pengu { transform-box: fill-box; transform-origin: 50% 100%; }
+/* "Gym Lover" and the dumbbells show only where Pengu is 120px tall or more (art.js fitGym sets .is-gym). */
+.py-gym { display: none; }
+.is-gym .py-gym { display: inline; }
 .py-eye { transform-box: fill-box; transform-origin: 50% 50%; }
 .py-flipper-l { transform-box: fill-box; transform-origin: 95% 10%; }
 .py-flipper-r { transform-box: fill-box; transform-origin: 5% 10%; }

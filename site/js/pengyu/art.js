@@ -1,199 +1,262 @@
-// Pengu and the train. Pengu is drawn from the founder's pencil drawing (Pengu art spec, Nov 14 2026):
-// one plump pink egg in a wobbly ink outline, a sketchy swept tuft, two eyes that do not match, a small
-// coral beak, uneven flippers, dumbbells and "Gym Lover" on the belly. Flat fills only: the hand-drawn
-// feel comes from the shapes, never from shading. The hero is from the drawing; the celebrating and
-// resting moods and the gear are derived from it until the founder draws them.
-// Every part is its own <g>, so motion.js can hop, wave and flutter it. The art is decorative: screen
+// Pengu and the train. Pengu is the founder's own "Gym Lover" drawing: one round pink body (the outline
+// is the founder's hand trace in Illustrator), dark feather spikes swept across the head, two matching
+// filled-dot eyes (the founder's Nov 27 decision: the eyes match, both about 11 across), a small coral
+// beak with a smile under it, two flippers that are not mirror images, two small feet and, where Pengu
+// is shown 120px tall or more, a white shirt with "Gym Lover" in blue on it, and two dumbbells. Flat
+// fills and ink outlines only on Pengu; gradients stay on the train's paint.
+// Every part is its own <g>, so motion.js can hop, cheer and follow with it. The art is decorative: screen
 // readers skip it, and the text around it says what is shown.
 
 import { softRect, rng, ring } from './ink.js';
 
 const NS = 'http://www.w3.org/2000/svg';
 let uid = 0;
-const INK_P = '#2B2628';
-const PINK = '#F7BFDF';    // --pengu
-const CORAL = '#FF6B4A';
-const f1 = (n) => Math.round(n * 10) / 10;
 
-// ---------- Pengu, in the spec's 200 × 240 space: the egg runs from x 25 to 175 and y 25 to 215 ----------
-// A closed pencil loop through points (Catmull-Rom, as cubic Béziers).
-function loop(pts) {
-  const n = pts.length;
-  let d = `M${f1(pts[0][0])} ${f1(pts[0][1])}`;
-  for (let i = 0; i < n; i++) {
-    const p0 = pts[(i - 1 + n) % n]; const p1 = pts[i]; const p2 = pts[(i + 1) % n]; const p3 = pts[(i + 2) % n];
-    d += `C${f1(p1[0] + (p2[0] - p0[0]) / 6)} ${f1(p1[1] + (p2[1] - p0[1]) / 6)} ${f1(p2[0] - (p3[0] - p1[0]) / 6)} ${f1(p2[1] - (p3[1] - p1[1]) / 6)} ${f1(p2[0])} ${f1(p2[1])}`;
-  }
-  return `${d}Z`;
+// ---------- Pengu, in its own 200 × 240 space ----------
+const PEN = '#2B2628';      // ink, as --ink
+const PINK = '#F7BFDF';     // Pengu pink, as --pengu
+const CORAL = '#FF6B4A';    // the beak, as --coral
+const BLUE = '#27648C';     // "Gym Lover" on the white shirt: a deeper sky blue, 6.4:1 on white
+const WHITE = '#FFFFFF';    // the shirt, as --card
+const LINE = `stroke="${PEN}" stroke-linecap="round" stroke-linejoin="round"`;
+const r1 = (v) => Math.round(v * 10) / 10;
+
+// The body: the founder's Illustrator trace of the pencil drawing (the path the 3D Inflate experiment was
+// built on), fitted to y 47 to 232. Only one tracing slip is gone: a 2-unit back-and-forth at the lower
+// left. Head and body are one shape.
+const BODY = 'M172.2 77.5C180.5 85.8 181.7 98.7 182.3 110.5C182.9 121 183.4 131.4 184 141.9C184.4 149.9 184.8 158.1 182.3 165.7C180.4 171.5 177 176.5 173.5 181.5C164.3 194.9 154.7 208.7 140.9 217.3C133.6 221.8 125.5 224.7 117.5 227.5C112.5 229.3 107.2 231.1 102.1 229.9C99.5 229.9 98.3 228.9 95.8 228.9C93 229.2 90 229 87.4 229.8C84 230.9 81.3 232 77.6 231.5C75.8 231.2 73.2 230.7 71.7 229.4C70.2 228 70.2 227.1 68 226.3C63.3 224.5 58.8 222.7 54.4 220.5C50.5 218.6 46.5 215 42.4 213.6C38.6 212.2 35.3 209.2 33.6 205.4C23.9 194.2 20.2 179.2 21.9 164.7C15.2 135.2 19.3 103.4 33.4 76.6C44.5 55.5 73.6 49.7 97.4 47.4C112.5 46 127.9 48 141.9 53.6C154.6 58.7 162.5 67.9 172.2 77.5Z';
+
+// The head tuft: dark feathers swept from the upper left, over the crown, down to just above the right eye,
+// as the pencil hatching runs. Each feather is its own leaf (narrow at the root, a curved point at the tip)
+// with pink showing between them, never one solid cap (which reads as a haircut); where two overlap they
+// layer darker, as feathers do. Ink at 55% over the pink, with quill lines along the sweep. They sit inside
+// the head outline.
+function feather([bx, by, tx, ty, w, bend = -0.07]) {
+  const dx = tx - bx; const dy = ty - by; const len = Math.hypot(dx, dy);
+  const nx = -dy / len; const ny = dx / len;
+  const at = (a, side) => {
+    const off = w * side + len * bend * Math.sin(Math.PI * a);
+    return [bx + dx * a + nx * off, by + dy * a + ny * off];
+  };
+  const p = ([x, y]) => `${r1(x)} ${r1(y)}`;
+  return {
+    leaf: `M${p(at(0, 0.12))}C${p(at(0.22, 0.62))} ${p(at(0.62, 0.48))} ${p(at(1, 0))}C${p(at(0.66, -0.4))} ${p(at(0.24, -0.52))} ${p(at(0, -0.12))}Q${p(at(-0.08, 0))} ${p(at(0, 0.12))}Z`,
+    quill: `M${p(at(0.1, 0))}Q${p(at(0.42, 0))} ${p(at(0.74, 0))}`,
+  };
 }
-// The body: one egg, a little wider at the shoulders than at the feet, with a barely visible wobble
-// (seeded, so every visit draws the same pencil line).
-const EGG = (() => {
-  const r = rng(14);
-  return loop(Array.from({ length: 16 }, (_, i) => {
-    const a = -Math.PI / 2 + (i / 16) * Math.PI * 2;
-    const s = Math.sin(a); const c = Math.cos(a);
-    const j = () => (r() * 2 - 1) * 1.2;
-    return [100 + 75 * c * (s > 0 ? 1 - 0.2 * s * s : 1) + j(), 119 + (s < 0 ? 94 : 96) * s + j()];
-  }));
-})();
-const o = (w = 3) => `stroke="${INK_P}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"`;
+// [root x, root y, tip x, tip y, width]
+const FEATHERS = [[34, 101, 41.5, 78, 10], [42, 89, 53, 64.5, 12], [53, 80, 66.5, 56, 13], [66.5, 73, 81.5, 50.5, 13],
+  [80.5, 69, 97.5, 48, 13], [95.5, 67, 113.5, 48, 12.5], [110.5, 67.5, 128.5, 51, 12], [124.5, 70, 142, 57, 11],
+  [137.5, 75, 155, 65, 10]].map(feather);
+const QUILLED = [1, 3, 5, 7, 8];
+const TUFT = FEATHERS.map((f) => `<path d="${f.leaf}"/>`).join('');
+const TUFT_LINES = QUILLED.map((i) => FEATHERS[i].quill).join('');
 
-// Flippers are not mirror images: the left one is long and reaches out, the right one is short and tucked.
-const FLIPPERS = {
-  hero: ['M34 106C22 112 8 132 5 150C4 158 12 160 18 154C28 144 36 134 38 128Z', 'M166 108C176 112 186 124 187 136C187 143 180 144 175 139C170 134 166 130 164 126Z'],
-  cheer: ['M36 118C24 112 8 88 4 68C3 60 11 57 16 64C24 78 32 90 38 100Z', 'M164 118C176 110 190 92 194 74C195 66 187 64 183 70C176 84 170 94 163 102Z'],
-  rest: ['M32 112C24 118 20 132 22 142C23 148 30 148 33 142C36 134 37 124 36 116Z', 'M168 112C176 118 180 131 178 141C177 147 170 147 167 141C164 134 163 124 164 116Z'],
-};
-const flipper = (side, d) => `<g class="py-flipper-${side}"><path d="${d}" fill="${PINK}" ${o()}/></g>`;
-
-// The tuft: dark feathers swept across the forehead from the upper left, ending just above the right
-// eye. A ragged fringe with loose diagonal pencil strokes, clipped to the head: never a smooth cap.
-const tuft = (id) => `
-  <g class="py-tuft" clip-path="url(#${id}-egg)">
-    <path d="M14 72L30 65L40 72L52 61L62 70L76 60L88 69L102 61L112 71L124 65L134 77L146 62L172 50V8H14Z" fill="${INK_P}" fill-opacity=".55"/>
-    <path d="M47 39l13 15M68 31l15 17M91 28l15 19M114 33l13 18M134 43l8 12" fill="none" stroke="${INK_P}" stroke-width="1.5" stroke-linecap="round"/>
-  </g>`;
-
-// The eyes do not match, and must not: a bigger filled dot on the left, a smaller ringed one on the right.
+// Eyes, matching per the founder's Nov 27 decision (overruling the drawing's uneven eyes): two
+// identical filled ink dots, about 11 across, at the drawn positions. Happy (the reward) is two matching
+// upward arcs; resting is two matching closed downward curves. Both derived, not drawn by the founder.
 const EYES = {
-  hero: [`<circle cx="72" cy="87" r="5.5" fill="${INK_P}"/>`, `<circle cx="129" cy="85" r="3.4" fill="${PINK}" stroke="${INK_P}" stroke-width="1.8"/><circle cx="129.3" cy="85.3" r="1.2" fill="${INK_P}"/>`],
-  cheer: [`<path d="M64 90Q72 79 80 89" fill="none" ${o(3)}/>`, `<path d="M123 87Q129 80 135 86" fill="none" ${o(2.4)}/>`],
-  rest: [`<path d="M64 86Q72 93 80 87" fill="none" ${o(3)}/>`, `<path d="M123 85Q129 90 135 85" fill="none" ${o(2.4)}/>`],
+  open: [`<circle cx="78.5" cy="82.5" r="5.5" fill="${PEN}"/>`,
+    `<circle cx="133" cy="83.6" r="5.5" fill="${PEN}"/>`],
+  happy: [`<path d="M72.6 85.2Q78.5 77.4 84.4 85.2" fill="none" ${LINE} stroke-width="3.2"/>`,
+    `<path d="M127.1 85.6Q133 77.8 138.9 85.6" fill="none" ${LINE} stroke-width="3.2"/>`],
+  rest: [`<path d="M72.8 81.2Q78.5 87.4 84.2 81.2" fill="none" ${LINE} stroke-width="3"/>`,
+    `<path d="M127.3 82.2Q133 88.4 138.7 82.2" fill="none" ${LINE} stroke-width="3"/>`],
 };
-const BEAK = {
-  hero: `<path d="M92 97Q100 93.5 108 97Q105 105 100 107.5Q95 105 92 97Z" fill="${CORAL}" ${o(2)}/><path d="M91 111Q100 117 110 110.5" fill="none" ${o(2)}/>`,
-  cheer: `<path d="M93 102Q100 104 107 102Q105 113 100 114.5Q95 113 93 102Z" fill="#E5532F" ${o(2)}/><path d="M91 96Q100 92 109 96Q106 101.5 100 103Q94 101.5 91 96Z" fill="${CORAL}" ${o(2)}/>`,
-  rest: `<path d="M92 97Q100 93.5 108 97Q105 105 100 107.5Q95 105 92 97Z" fill="${CORAL}" ${o(2)}/><path d="M94 111.5Q100 115 107 111" fill="none" ${o(2)}/>`,
+// The beak: small, a soft downward-pointing rounded triangle, coral with an ink outline, and a short smile
+// line under it. Happy opens it into a bigger smile; resting drops the smile.
+const BEAK = `<path d="M97.2 88.3Q105.9 85.3 114.6 88.2Q113.6 92.9 109.4 95.9Q107 97.6 105.9 97.7Q104.7 97.6 102.4 95.8Q98.3 92.8 97.2 88.3Z" fill="${CORAL}" ${LINE} stroke-width="2.4"/>`;
+const SMILE = {
+  open: `<path d="M100.4 101.3Q105.9 104.3 111.4 101.3" fill="none" ${LINE} stroke-width="2"/>`,
+  happy: `<path d="M98.8 100.6Q105.9 106.6 113 100.6" fill="none" ${LINE} stroke-width="2.2"/>`,
+  rest: '',
 };
-const FEET = `<ellipse cx="80" cy="214" rx="10" ry="4.2" fill="${INK_P}"/><ellipse cx="121" cy="215" rx="10" ry="4" fill="${INK_P}"/>`;
-const dumbbell = (x1, y1, x2, y2, r, w) => `<path d="M${x1} ${y1}L${x2} ${y2}" ${o(w)}/><circle cx="${x1}" cy="${y1}" r="${r}" fill="${INK_P}"/><circle cx="${x2}" cy="${y2}" r="${r}" fill="${INK_P}"/>`;
-// The gym signature. Drawn only where Pengu stands 120px tall or more: tiny unreadable words look
-// broken, and a clean small Pengu looks intentional. Rubik is the app font; no script font is added.
-const FONT = 'Rubik, ui-rounded, system-ui, sans-serif';
+
+// Flippers, not mirror images, held slightly out from the body: the left one longer, angling down and out
+// from the shoulder below the dumbbell; the right one shorter and rounder, tucked close. Each turns about
+// its shoulder (pengu.css).
+const FLIP_L = 'M44.2 142.6C36.2 146.1 27.2 156.1 21.2 167.1C17.5 173.7 15.1 180.5 16.3 184.5C17.5 188.1 22.1 186.5 26.3 182.3C33.3 175.3 40.7 165.3 45.3 156.3C47.7 151.7 48.3 145.5 44.2 142.6Z';
+const FLIP_R = 'M161.6 139.4C168.6 142.4 176.6 149.6 181.4 156.8C184 160.8 185 164.6 183.2 166C181 167.6 176.6 165 172.6 161.4C167.8 157 163.6 150.8 161.8 145.2C160.8 142.2 160.4 140 161.6 139.4Z';
+const flipper = (side, d, turn = '') => `<g class="py-flipper-${side}">${turn ? `<g transform="${turn}">` : ''}<path d="${d}" fill="${PINK}" ${LINE} stroke-width="3"/>${turn ? '</g>' : ''}</g>`;
+
+// A white tee on the belly with "Gym Lover" in blue on it and two dumbbells: only where it can be read
+// (fitGym). The shirt is a tee front — a shallow scoop neck, short sleeves, a hem just above the feet —
+// white (the app's card white) with a 3px ink outline, drawn first in the group so the dumbbells and the
+// words sit on top of it. The words are the app's own Rubik at weight 600, kept as outlines so they look
+// the same everywhere, even in the saved postcard picture; "Gym" tilts -2° and "Lover" 1.5°, like
+// handwriting. The blue is a deeper sky blue so the words read on the white. Gear keeps the shirt
+// underneath unless it covers it (the jacket's side panels cover the shirt's sides; the middle stays open).
+// The drawing's little belly mark is gone: it would straddle the shirt's hem.
+const SHIRT = 'M58 128Q100 136 142 128L156 134Q163 136 162 144L155 156Q151 160 146 156L145 192Q145 200 137 200Q100 204 63 200Q55 200 55 192L54 156Q49 160 45 156L38 144Q37 136 44 134L58 128Z';
+const GYM_WORD = 'M-15.7 0.21Q-17.66 0.21 -19.06 -0.46Q-20.46 -1.12 -21.22 -2.39Q-21.98 -3.66 -22.06 -5.46Q-22.08 -6.36 -22.08 -7.39Q-22.08 -8.42 -22.06 -9.35Q-21.98 -11.11 -21.21 -12.35Q-20.44 -13.59 -19.03 -14.25Q-17.62 -14.91 -15.7 -14.91Q-14.14 -14.91 -12.96 -14.51Q-11.78 -14.11 -10.98 -13.47Q-10.18 -12.82 -9.77 -12.07Q-9.35 -11.32 -9.33 -10.62Q-9.32 -10.43 -9.45 -10.3Q-9.59 -10.17 -9.79 -10.17H-12.39Q-12.6 -10.17 -12.71 -10.25Q-12.82 -10.33 -12.92 -10.5Q-13.06 -10.87 -13.38 -11.26Q-13.7 -11.66 -14.26 -11.93Q-14.81 -12.2 -15.7 -12.2Q-17.01 -12.2 -17.78 -11.5Q-18.55 -10.81 -18.61 -9.24Q-18.68 -7.43 -18.61 -5.57Q-18.55 -3.94 -17.76 -3.22Q-16.96 -2.5 -15.65 -2.5Q-14.78 -2.5 -14.1 -2.81Q-13.41 -3.11 -13.02 -3.76Q-12.62 -4.41 -12.62 -5.42V-5.95H-14.91Q-15.13 -5.95 -15.28 -6.1Q-15.42 -6.26 -15.42 -6.48V-7.81Q-15.42 -8.04 -15.28 -8.19Q-15.13 -8.34 -14.91 -8.34H-9.76Q-9.53 -8.34 -9.38 -8.19Q-9.23 -8.04 -9.23 -7.81V-5.51Q-9.23 -3.73 -10.03 -2.45Q-10.82 -1.16 -12.28 -0.48Q-13.73 0.21 -15.7 0.21ZM-4.91 3.99Q-5.09 3.99 -5.22 3.86Q-5.35 3.74 -5.35 3.56Q-5.35 3.5 -5.34 3.42Q-5.32 3.35 -5.28 3.25L-3.63 -0.66L-7.66 -10.18Q-7.73 -10.36 -7.73 -10.46Q-7.71 -10.65 -7.58 -10.78Q-7.45 -10.92 -7.26 -10.92H-5.23Q-4.96 -10.92 -4.83 -10.79Q-4.7 -10.66 -4.65 -10.51L-2.04 -4L0.63 -10.51Q0.71 -10.67 0.84 -10.79Q0.97 -10.92 1.23 -10.92H3.24Q3.41 -10.92 3.55 -10.79Q3.69 -10.66 3.69 -10.49Q3.69 -10.37 3.62 -10.18L-2.33 3.58Q-2.4 3.74 -2.54 3.86Q-2.68 3.99 -2.94 3.99ZM5.88 0Q5.66 0 5.51 -0.15Q5.37 -0.3 5.37 -0.52V-10.4Q5.37 -10.62 5.51 -10.77Q5.66 -10.92 5.88 -10.92H7.83Q8.05 -10.92 8.2 -10.77Q8.35 -10.62 8.35 -10.4V-9.69Q8.79 -10.27 9.53 -10.69Q10.28 -11.11 11.31 -11.13Q13.72 -11.17 14.65 -9.29Q15.13 -10.1 16.04 -10.62Q16.94 -11.13 18.03 -11.13Q19.12 -11.13 20.01 -10.63Q20.89 -10.13 21.41 -9.11Q21.93 -8.1 21.93 -6.51V-0.52Q21.93 -0.3 21.78 -0.15Q21.63 0 21.41 0H19.34Q19.12 0 18.98 -0.15Q18.83 -0.3 18.83 -0.52V-6.35Q18.83 -7.2 18.58 -7.69Q18.33 -8.18 17.92 -8.4Q17.51 -8.61 17.01 -8.61Q16.57 -8.61 16.16 -8.4Q15.74 -8.18 15.48 -7.69Q15.22 -7.2 15.22 -6.35V-0.52Q15.22 -0.3 15.08 -0.15Q14.93 0 14.71 0H12.64Q12.42 0 12.27 -0.15Q12.12 -0.3 12.12 -0.52V-6.35Q12.12 -7.2 11.87 -7.69Q11.61 -8.18 11.2 -8.4Q10.79 -8.61 10.3 -8.61Q9.87 -8.61 9.45 -8.39Q9.04 -8.17 8.77 -7.69Q8.51 -7.2 8.51 -6.36V-0.52Q8.51 -0.3 8.36 -0.15Q8.21 0 7.99 0Z';
+const LOVER_WORD = 'M-26.77 0Q-26.99 0 -27.14 -0.15Q-27.29 -0.3 -27.29 -0.52V-14.18Q-27.29 -14.4 -27.14 -14.55Q-26.99 -14.7 -26.77 -14.7H-24.43Q-24.21 -14.7 -24.06 -14.55Q-23.91 -14.4 -23.91 -14.18V-2.82H-17.4Q-17.17 -2.82 -17.02 -2.67Q-16.87 -2.53 -16.87 -2.29V-0.52Q-16.87 -0.3 -17.02 -0.15Q-17.17 0 -17.4 0ZM-10.31 0.21Q-12.04 0.21 -13.21 -0.37Q-14.39 -0.94 -15.01 -2.01Q-15.63 -3.08 -15.7 -4.52Q-15.73 -4.93 -15.73 -5.47Q-15.73 -6.01 -15.7 -6.4Q-15.63 -7.86 -14.98 -8.92Q-14.33 -9.98 -13.16 -10.55Q-11.98 -11.13 -10.31 -11.13Q-8.64 -11.13 -7.46 -10.55Q-6.29 -9.98 -5.64 -8.92Q-4.99 -7.86 -4.92 -6.4Q-4.88 -6.01 -4.88 -5.47Q-4.88 -4.93 -4.92 -4.52Q-4.99 -3.08 -5.61 -2.01Q-6.23 -0.94 -7.41 -0.37Q-8.58 0.21 -10.31 0.21ZM-10.31 -2.11Q-9.28 -2.11 -8.76 -2.74Q-8.23 -3.38 -8.18 -4.63Q-8.16 -4.94 -8.16 -5.46Q-8.16 -5.98 -8.18 -6.29Q-8.23 -7.53 -8.76 -8.17Q-9.28 -8.81 -10.31 -8.81Q-11.33 -8.81 -11.86 -8.17Q-12.39 -7.53 -12.44 -6.29Q-12.46 -5.98 -12.46 -5.46Q-12.46 -4.94 -12.44 -4.63Q-12.39 -3.38 -11.86 -2.74Q-11.33 -2.11 -10.31 -2.11ZM0.77 0Q0.45 0 0.29 -0.16Q0.13 -0.32 0.03 -0.53L-3.92 -10.27Q-3.96 -10.36 -3.96 -10.46Q-3.96 -10.65 -3.82 -10.78Q-3.68 -10.92 -3.49 -10.92H-1.46Q-1.19 -10.92 -1.06 -10.78Q-0.92 -10.64 -0.88 -10.51L1.71 -3.58L4.3 -10.51Q4.36 -10.64 4.49 -10.78Q4.62 -10.92 4.88 -10.92H6.92Q7.11 -10.92 7.25 -10.78Q7.38 -10.65 7.38 -10.46Q7.38 -10.36 7.35 -10.27L3.4 -0.53Q3.32 -0.32 3.15 -0.16Q2.98 0 2.66 0ZM13.61 0.21Q11.21 0.21 9.79 -1.13Q8.37 -2.48 8.29 -5.04Q8.28 -5.21 8.28 -5.49Q8.28 -5.77 8.29 -5.93Q8.36 -7.56 9.02 -8.72Q9.68 -9.89 10.85 -10.51Q12.02 -11.13 13.6 -11.13Q15.37 -11.13 16.55 -10.41Q17.73 -9.69 18.33 -8.43Q18.93 -7.18 18.93 -5.56V-5.08Q18.93 -4.86 18.77 -4.72Q18.62 -4.57 18.4 -4.57H11.55Q11.55 -4.56 11.55 -4.51Q11.55 -4.45 11.55 -4.41Q11.57 -3.74 11.8 -3.18Q12.03 -2.62 12.49 -2.28Q12.94 -1.94 13.59 -1.94Q14.09 -1.94 14.43 -2.1Q14.77 -2.25 14.99 -2.46Q15.22 -2.67 15.32 -2.8Q15.51 -3.03 15.63 -3.09Q15.74 -3.14 15.98 -3.14H18.18Q18.38 -3.14 18.52 -3.02Q18.65 -2.9 18.63 -2.7Q18.61 -2.35 18.29 -1.85Q17.96 -1.36 17.33 -0.89Q16.71 -0.41 15.77 -0.1Q14.83 0.21 13.61 0.21ZM11.55 -6.49H15.67V-6.54Q15.67 -7.29 15.42 -7.85Q15.18 -8.41 14.71 -8.72Q14.25 -9.03 13.6 -9.03Q12.95 -9.03 12.49 -8.72Q12.02 -8.41 11.79 -7.85Q11.55 -7.29 11.55 -6.54ZM21.54 0Q21.32 0 21.17 -0.15Q21.02 -0.3 21.02 -0.52V-10.39Q21.02 -10.61 21.17 -10.77Q21.32 -10.92 21.54 -10.92H23.59Q23.81 -10.92 23.96 -10.77Q24.11 -10.61 24.11 -10.39V-9.55Q24.64 -10.21 25.41 -10.56Q26.19 -10.92 27.18 -10.92H28.08Q28.3 -10.92 28.45 -10.77Q28.59 -10.62 28.59 -10.4V-8.58Q28.59 -8.36 28.45 -8.21Q28.3 -8.07 28.08 -8.07H26.25Q25.31 -8.07 24.79 -7.55Q24.27 -7.03 24.27 -6.09V-0.52Q24.27 -0.3 24.12 -0.15Q23.97 0 23.75 0Z';
 const GYM = `
   <g class="py-gym">
-    <text x="100" y="154" text-anchor="middle" font-family="${FONT}" font-weight="600" font-size="20" fill="${INK_P}" transform="rotate(-2 100 148)">Gym</text>
-    <text x="101" y="177" text-anchor="middle" font-family="${FONT}" font-weight="600" font-size="20" fill="${INK_P}" transform="rotate(1.5 101 171)">Lover</text>
-    ${dumbbell(135.5, 152.6, 150.5, 147, 3.2, 2.4)}
-    <path d="M99.5 191q2.2 3 .4 6.2" fill="none" ${o(1.5)}/>
+    <path class="py-shirt" d="${SHIRT}" fill="${WHITE}" ${LINE} stroke-width="3"/>
+    <g class="py-dumbbell py-dumbbell-l"><path d="M30.6 129.6L53.4 137.2" ${LINE} stroke-width="3"/>
+      <ellipse cx="28.8" cy="128.8" rx="3.4" ry="5.7" fill="${PEN}" transform="rotate(18.5 28.8 128.8)"/>
+      <ellipse cx="55.3" cy="137.8" rx="3.4" ry="5.7" fill="${PEN}" transform="rotate(18.5 55.3 137.8)"/></g>
+    <g class="py-dumbbell py-dumbbell-r" transform="rotate(-8 135 137.4)"><path d="M131 137.4H139" ${LINE} stroke-width="2.4"/>
+      <ellipse cx="128.6" cy="137.4" rx="2.8" ry="6.4" fill="${PEN}"/><ellipse cx="141.4" cy="137.4" rx="2.6" ry="6" fill="${PEN}"/></g>
+    <g class="py-belly-words" fill="${BLUE}">
+      <path d="${GYM_WORD}" transform="translate(95.5 151.6) rotate(-2)"/>
+      <path d="${LOVER_WORD}" transform="translate(96.2 181.2) rotate(1.5)"/>
+    </g>
   </g>`;
-const GYM_BELL = `<g class="py-gym-bell">${dumbbell(6, 175, 31, 167, 4.5, 3)}</g>`;
-const SLEEP = `<path d="M150 34h9l-9 10h9M166 18h6.5l-6.5 7.4h6.5" fill="none" ${o(2)}/>`;
 
-// ---------- Gear, derived from the hero (no reference drawing yet): flat fills in the same ink line ----------
+// Feet: two small dark ovals, half tucked under the body's bottom curve (drawn behind it).
+const FEET = `<g class="py-feet"><ellipse cx="81.6" cy="232.2" rx="9.4" ry="4.2" fill="${PEN}"/><ellipse cx="110.6" cy="230.6" rx="9.2" ry="4" fill="${PEN}"/></g>`;
+
+// ---------- Gear, drawn for the round body (derived: the founder has not drawn any gear yet) ----------
+// The pieces keep their earlier shapes and colours, placed on the new body with these fits.
+const fit = (kx, ky, ox, oy, nx, ny) => `translate(${nx} ${ny}) scale(${kx} ${ky}) translate(${-ox} ${-oy})`;
+const ON_BACK = fit(1.8, 1.63, 60.5, 66, 100, 110);     // the backpack, behind the body
+const ON_COAT = fit(2.4, 1.63, 60.5, 66, 100, 110);     // the conductor jacket, open wide enough for the words
+const ON_NECK = fit(1.78, 1.4, 60.5, 83, 100, 100);     // the scarf, at the neck just under the face
+// Hats sit on the round head with their brims just above the eyes; tall or wide ones a little smaller.
+const HAT_FIT = {
+  cap: fit(1.8, 1.8, 60.5, 44, 100, 76), conductor: fit(1.75, 1.75, 60.5, 44, 100, 77),
+  'hat-bobble': fit(1.75, 1.75, 60.5, 44, 100, 77), 'hat-sun': fit(1.5, 1.5, 60.5, 44, 100, 77), 'hat-party': fit(1.5, 1.5, 60.5, 36, 100, 72),
+};
+
 const backpack = () => `
-  <g class="py-backpack">
-    <path d="${softRect(13, 98, 174, 104, 18, { seed: 51, amp: 1.2 })}" fill="#8A4E22" ${o(2.5)}/>
-    <path d="${softRect(13, 98, 174, 22, 10, { seed: 52, amp: 0.8 })}" fill="#B8763A" ${o(2)}/>
-  </g>`;
+  <g class="py-backpack"><g transform="${ON_BACK}">
+    <path d="M10 76Q10 66 20 66H101Q111 66 111 76V118Q111 128 101 128H20Q10 128 10 118Z" fill="#8A4E22"/>
+    <path d="M14 66H107Q111 66 111 72V78H10V72Q10 66 14 66Z" fill="#B8763A"/>
+    <circle cx="13.6" cy="104" r="3.2" fill="#FF6B4A"/>
+  </g></g>`;
+// The straps go over the shoulders and round to the back, clear of the words on the belly.
 const STRAPS = `
   <g class="py-straps">
-    <path d="M40 97C36 116 37 140 44 160L54 157C48 138 47 118 50 98Z" fill="#B8763A" ${o(2)}/>
-    <path d="M160 97C164 116 163 140 156 160L146 157C152 138 153 118 150 98Z" fill="#B8763A" ${o(2)}/>
+    <path d="M40.5 93C33 99.5 27 108.5 22.6 119.5L30.6 123.5C34.2 113.6 39.6 105.6 46.5 99.6Z" fill="#B8763A" stroke="#8A4E22" stroke-width="1.4" stroke-linejoin="round"/>
+    <path d="M159.5 93C167 99.5 173 108.5 177.4 119.5L169.4 123.5C165.8 113.6 160.4 105.6 153.5 99.6Z" fill="#B8763A" stroke="#8A4E22" stroke-width="1.4" stroke-linejoin="round"/>
   </g>`;
 const jacket = (id) => `
   <g class="py-outfit">
-    <g clip-path="url(#${id}-egg)">
-      <path d="M18 131L60 137L67 160L61 181L59 222L18 222Z" fill="#2F3A52" ${o(2)}/>
-      <path d="M182 131L140 137L133 160L139 181L141 222L182 222Z" fill="#2F3A52" ${o(2)}/>
-      <path d="M57 139L63.5 160L57.5 181L55.5 220M143 139L136.5 160L142.5 181L144.5 220" fill="none" stroke="#E9A825" stroke-width="3" stroke-linejoin="round"/>
-    </g>
-    <circle cx="48" cy="162" r="4.2" fill="#E9A825" ${o(1.4)}/><circle cx="46" cy="186" r="4.2" fill="#E9A825" ${o(1.4)}/>
-    <circle cx="152" cy="162" r="4.2" fill="#E9A825" ${o(1.4)}/><circle cx="154" cy="186" r="4.2" fill="#E9A825" ${o(1.4)}/>
+    <g clip-path="url(#${id}-body)"><g transform="${ON_COAT}">
+      <path d="M14 96L44 100L49 114L44.5 126L43 146L14 146Z" fill="#2F3A52"/>
+      <path d="M107 96L77 100L72 114L76.5 126L78 146L107 146Z" fill="#2F3A52"/>
+      <path d="M44 100L49 114L44.5 126L43 146M77 100L72 114L76.5 126L78 146" fill="none" stroke="#E9A825" stroke-width="2.2" stroke-linejoin="round"/>
+      <path d="M22 99Q34 102 44 100M99 99Q87 102 77 100" fill="none" stroke="#4A5876" stroke-width="2.2" stroke-linecap="round"/>
+      <circle cx="40.5" cy="112" r="2.8" fill="#E9A825"/><circle cx="40.5" cy="112" r="1.1" fill="#B8861A"/>
+      <circle cx="40" cy="126" r="2.8" fill="#E9A825"/><circle cx="40" cy="126" r="1.1" fill="#B8861A"/>
+      <circle cx="80.5" cy="112" r="2.8" fill="#E9A825"/><circle cx="80.5" cy="112" r="1.1" fill="#B8861A"/>
+      <circle cx="81" cy="126" r="2.8" fill="#E9A825"/><circle cx="81" cy="126" r="1.1" fill="#B8861A"/>
+    </g></g>
+    <path d="${BODY}" fill="none" ${LINE} stroke-width="3" clip-path="url(#${id}-low)"/>
   </g>`;
-// The scarf: coral, wrapped around the neck, with one tail that lags behind (its own group).
+
+// The scarf: a coral knit band with two stripe lines, and one tail that lags behind (its own group). The
+// knot and tail hang on the right, tucked behind the right flipper and clear of the words.
 const SCARF_BAND = `
-  <path d="M23 111Q100 132 177 109L176.5 125Q100 148 24 127Z" fill="${CORAL}" ${o(2.5)}/>
-  <path d="M30 120Q100 141 171 118" fill="none" stroke="#FFB199" stroke-width="1.8" stroke-linecap="round" stroke-dasharray="7 4.5"/>`;
+  <path d="M15.5 83.5Q60 95.5 105.5 82.5L105 93Q60 106.5 16 94Z" fill="#FF6B4A"/>
+  <path d="M18 88.4Q60.5 99.8 103.4 87.6M18.6 91.6Q60 103 103.6 90.8" fill="none" stroke="#FFB199" stroke-width="1.3" stroke-linecap="round" stroke-dasharray="5.5 2.6"/>
+  <path d="M16.2 93.6Q60 106 104.8 92.6" fill="none" stroke="#E5532F" stroke-width="1.2" stroke-linecap="round" opacity=".7"/>`;
 const SCARF_TAIL = `
-  <g class="py-scarf-tail">
-    <path d="M52 131C50 146 53 158 49 172L63 174.5C66 160 63 148 66 135Z" fill="${CORAL}" ${o(2.5)}/>
-    <path d="M52.5 178l-.6 6M57 179l.2 6.4M61.6 179.5l1 5.8" fill="none" stroke="#E5532F" stroke-width="2.2" stroke-linecap="round"/>
-  </g>`;
+  <g transform="translate(13.5 0)"><g class="py-scarf-tail">
+    <path d="M74 97C76 108.5 75 118.5 79.5 129L89.5 126C85.5 115.5 86.5 105.5 83.5 95Z" fill="#FF6B4A"/>
+    <path d="M78 104.5Q81.5 104 84.6 102.6M79.2 114Q82.6 113.4 86 111.8" fill="none" stroke="#FFB199" stroke-width="1.2" stroke-linecap="round"/>
+    <path d="M81 129.5l-.8 4.4M84.6 128.5l-.2 4.6M88 127.2l.4 4.4" stroke="#E5532F" stroke-width="1.6" stroke-linecap="round"/>
+  </g></g>`;
 // Riding, the tail streams back out of the cab window.
 const SCARF_WIND = `
   <g class="py-scarf-tail is-wind">
-    <path d="M32 120C12 112 -6 124 -28 108L-24 131C-4 140 14 133 32 137Z" fill="${CORAL}" ${o(2.5)}/>
+    <path d="M30 92C18 86 6 94-14 82L-10 99C4 106 18 101 31 102Z" fill="#FF6B4A"/>
+    <path d="M14 89.6L11.8 100.4M0 88.6L-2 99.6" stroke="#E5532F" stroke-width="2" stroke-linecap="round"/>
   </g>`;
-const SCARF_KNOT = `<ellipse cx="59" cy="132" rx="8.5" ry="7" fill="#F25A3A" ${o(2)}/>`;
+const scarf = (pose) => `<g class="py-scarf"><g transform="${ON_NECK}">${pose === 'cab' ? SCARF_WIND : SCARF_TAIL}${SCARF_BAND}<ellipse cx="${pose === 'cab' ? 78.5 : 92}" cy="97.5" rx="6" ry="5" fill="#F25A3A"/></g></g>`;
 
-// Hats. The cap and the conductor's cap are gear, drawn in Pengu's space; the looks-only extras keep
-// their earlier drawings (in the older 120-unit space, placed by OLD below).
-const GEAR_HATS = {
+// Hats, drawn in their own small space (the reward face uses them too, at its own size).
+const HATS = {
   cap: `
-    <g transform="rotate(-7 100 40)">
-      <path d="M50 52C50 26 72 9 100 9C128 9 150 24 151 48Q100 60 50 52Z" fill="#FFCE3A" ${o(2.5)}/>
-      <path d="M100 9Q84 24 80 55M100 9Q118 24 122 54" fill="none" stroke="#E3A21A" stroke-width="2" stroke-linecap="round"/>
-      <path d="M46 50Q100 66 156 44Q172 46 166 56Q104 80 46 60Z" fill="#F2B92E" ${o(2.5)}/>
-      <circle cx="100" cy="9" r="5" fill="${CORAL}" ${o(2)}/>
+    <g transform="rotate(-7 60 30)">
+      <path d="M32.5 36C32 21 45 10 60.5 10C76 10 88.5 20 88.5 34Q60.5 42 32.5 36Z" fill="#FFCE3A"/>
+      <path d="M60.5 10.5Q50 19 47.5 37M60.5 10.5Q71 19 73.5 37" fill="none" stroke="#E3A21A" stroke-width="1.6" stroke-linecap="round"/>
+      <ellipse cx="47" cy="20" rx="6" ry="2.6" fill="#FFFFFF" opacity=".5" transform="rotate(-30 47 20)"/>
+      <circle cx="60.5" cy="10.5" r="3" fill="#FF6B4A"/>
+      <path d="M30 35Q60 44.5 92 31.5Q99 33 95.5 37.5Q62 50 29.5 40Z" fill="#F2B92E"/>
     </g>`,
   conductor: `
-    <path d="M56 54L52 20Q100 6 148 20L144 54Q100 64 56 54Z" fill="#2F3A52" ${o(2.5)}/>
-    <path d="M52 20Q100 6 148 20Q100 32 52 20Z" fill="#4A5876" ${o(2)}/>
-    <path d="M55 43Q100 53 145 43L144 54Q100 64 56 54Z" fill="#E9A825" ${o(1.6)}/>
-    <circle cx="100" cy="33" r="7" fill="#E9A825" ${o(1.6)}/><circle cx="100" cy="33" r="2.8" fill="#2F3A52"/>
-    <path d="M60 55Q100 77 140 55Q100 64 60 55Z" fill="${INK_P}" ${o(2)}/>`,
-};
-const HATS = {
+    <path d="M35 38L32 15Q60.5 6 89 15L86 38Q60.5 44 35 38Z" fill="#2F3A52"/>
+    <path d="M32 15Q60.5 6 89 15Q60.5 22 32 15Z" fill="#4A5876"/>
+    <path d="M34 30.5Q60.5 36.5 87 30.5L86 38Q60.5 44 35 38Z" fill="#E9A825"/>
+    <circle cx="60.5" cy="23" r="4.4" fill="#E9A825"/><circle cx="60.5" cy="23" r="1.8" fill="#2F3A52"/>
+    <path d="M37 38Q60.5 50 84 38Q60.5 44 37 38Z" fill="#141213"/>`,
   'hat-bobble': `
-    <path d="M31 39C31 22 44 11 60.5 11C77 11 90 22 90 39Q60.5 46.5 31 39Z" fill="#F7BFDF" stroke="#2B2628" stroke-width="1.5"/>
+    <path d="M31 39C31 22 44 11 60.5 11C77 11 90 22 90 39Q60.5 46.5 31 39Z" fill="#F7BFDF"/>
     <path d="M33.6 30.5Q60.5 37.5 87.4 30.5M38.8 20.8Q60.5 26.8 82.2 20.8" fill="none" stroke="#F7EBD8" stroke-width="4.2" stroke-linecap="round"/>
-    <path d="M30 34Q60.5 42 91 34L90 43Q60.5 51 31 43Z" fill="#F7EBD8" stroke="#2B2628" stroke-width="1.5" stroke-linejoin="round"/>
+    <path d="M30 34Q60.5 42 91 34L90 43Q60.5 51 31 43Z" fill="#F7EBD8"/>
     <path d="M38 37.5v6.6M46 39.4v7M53.5 40.5v7M60.5 41v7M67.5 40.5v7M75 39.4v7M83 37.5v6.6" stroke="#E2D2B8" stroke-width="1.6" stroke-linecap="round"/>
-    <circle cx="60.5" cy="8.5" r="7" fill="#E99BCB" stroke="#2B2628" stroke-width="1.5"/>`,
+    <circle cx="60.5" cy="8.5" r="7" fill="#E99BCB"/><circle cx="58.2" cy="6.2" r="2.2" fill="#FFFFFF" opacity=".7"/>`,
   'hat-sun': `
-    <path d="M10 38Q60.5 25 111 38Q60.5 53 10 38Z" fill="#F7EBD8" stroke="#2B2628" stroke-width="1.5" stroke-linejoin="round"/>
-    <path d="M37 36.5C37 19 45.5 11 60.5 11C75.5 11 84 19 84 36.5Q60.5 42 37 36.5Z" fill="#F2E3C6" stroke="#2B2628" stroke-width="1.5" stroke-linejoin="round"/>
-    <path d="M37.3 30Q60.5 35.5 83.7 30L84 36.5Q60.5 42 37 36.5Z" fill="#FF6B4A"/>`,
+    <path d="M10 38Q60.5 25 111 38Q60.5 53 10 38Z" fill="#F7EBD8" stroke="#E2D2B8" stroke-width="1.2"/>
+    <path d="M37 36.5C37 19 45.5 11 60.5 11C75.5 11 84 19 84 36.5Q60.5 42 37 36.5Z" fill="#F2E3C6"/>
+    <path d="M37.3 30Q60.5 35.5 83.7 30L84 36.5Q60.5 42 37 36.5Z" fill="#FF6B4A"/>
+    <ellipse cx="48" cy="19.5" rx="5.2" ry="2.4" fill="#FFFFFF" opacity=".55" transform="rotate(-30 48 19.5)"/>`,
   'hat-party': `
-    <path d="M47 34L60.5-6L74 34Q60.5 39.5 47 34Z" fill="#FFCE3A" stroke="#2B2628" stroke-width="1.5" stroke-linejoin="round"/>
+    <path d="M47 34L60.5-6L74 34Q60.5 39.5 47 34Z" fill="#FFCE3A"/>
     <circle cx="56.2" cy="20" r="2.2" fill="#FF6B4A"/><circle cx="64.6" cy="11.5" r="2" fill="#FF6B4A"/><circle cx="62.4" cy="27.4" r="2.3" fill="#FF6B4A"/><circle cx="54.6" cy="31" r="1.8" fill="#FF6B4A"/><circle cx="60.2" cy="3" r="1.5" fill="#FF6B4A"/>
-    <circle cx="60.5" cy="-6" r="4.6" fill="#FF6B4A" stroke="#2B2628" stroke-width="1.5"/>`,
+    <path d="M47 34Q60.5 39.5 74 34" fill="none" stroke="#E3A21A" stroke-width="2" stroke-linecap="round"/>
+    <circle cx="60.5" cy="-6" r="4.6" fill="#FF6B4A"/><circle cx="59" cy="-7.4" r="1.4" fill="#FFFFFF" opacity=".7"/>`,
 };
-// The older 120-unit space, laid into Pengu's 200 × 240 space (the egg sits in the same place in both).
-const OLD = 'translate(0 -20) scale(1.6667)';
-const HEAD = 16;
-const hasHat = (id) => Boolean(id && (GEAR_HATS[id] || HATS[id]));
-const hatMarkup = (id) => (GEAR_HATS[id] ? GEAR_HATS[id] : `<g transform="${OLD}"><g transform="translate(0 ${HEAD})">${HATS[id]}</g></g>`);
 
-// Pengu wearing `look` (from state.look()), as markup in its own 200 × 240 space.
-// pose: "stand", "cab" (waving from the train window) or "bust". base: sit in the lamp base (stand only).
-// mood: "hero" (from the drawing), "cheer" (celebrating) or "rest" (derived). gym: the belly words and
-// dumbbells, for a Pengu shown 120px tall or more.
-function penguMarkup(look, { pose = 'stand', base = false, mood = 'hero', gym = false } = {}) {
+// Pengu wearing `look` (from state.look()), as markup in its own space.
+// pose: "stand", "cab" or "bust". base: sit in the lamp base (stand only).
+// mood: "open" (the drawing), "happy" (flippers up, happy eyes, a bigger smile) or "rest" (eyes closed,
+// flippers tucked, a small z). Happy and rest are derived from the drawing; nothing in the app asks for
+// rest yet.
+function penguMarkup(look, { pose = 'stand', base = false, mood = 'open' } = {}) {
   const id = `pg${++uid}`;
   const lamp = pose === 'stand' && base;
-  const m = FLIPPERS[mood] ? mood : 'hero';
-  const flips = FLIPPERS[m];
-  const right = pose === 'cab' ? FLIPPERS.cheer[1] : flips[1];
+  const eyes = EYES[mood] || EYES.open;
+  const turnL = mood === 'happy' ? 'rotate(118 43 144)' : mood === 'rest' ? 'rotate(-14 43 144)' : '';
+  const turnR = pose === 'cab' ? 'rotate(-118 162 140)' : mood === 'happy' ? 'rotate(-118 162 140)' : mood === 'rest' ? 'rotate(14 162 140)' : '';
   const markup = `
-    <defs><clipPath id="${id}-egg"><path d="${EGG}"/></clipPath>${lamp ? `
+    <defs><clipPath id="${id}-body"><path d="${BODY}"/></clipPath>${look.outfit ? `<clipPath id="${id}-low"><rect x="0" y="150" width="200" height="92"/></clipPath>` : ''}${lamp ? `
       <radialGradient id="${id}-halo" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".95"/><stop offset=".45" stop-color="#FDE6F3" stop-opacity=".6"/><stop offset="1" stop-color="#FDE6F3" stop-opacity="0"/></radialGradient>
       <linearGradient id="${id}-base" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#B8763A"/><stop offset=".55" stop-color="#8A4E22"/><stop offset="1" stop-color="#5E3414"/></linearGradient>` : ''}</defs>
-    ${lamp ? `<g transform="${OLD}"><circle class="py-halo" cx="60.5" cy="84" r="74" fill="url(#${id}-halo)"/><ellipse cx="60.5" cy="126" rx="50" ry="11" fill="#5E3414"/></g>` : ''}
+    ${lamp ? `<circle class="py-halo" cx="100" cy="138.8" r="122.3" fill="url(#${id}-halo)"/><ellipse cx="100" cy="208.3" rx="82.6" ry="18.2" fill="#5E3414"/>` : ''}
     <g class="py-pengu">
       ${look.backpack ? backpack() : ''}
       ${pose === 'stand' && !base ? FEET : ''}
-      ${flipper('l', flips[0])}${flipper('r', right)}
-      <g class="py-body"><path d="${EGG}" fill="${PINK}"/></g>
-      ${tuft(id)}
+      <g class="py-body"><path d="${BODY}" fill="${PINK}"/></g>
+      <g class="py-tuft" clip-path="url(#${id}-body)"><g fill="${PEN}" fill-opacity=".55">${TUFT}</g><path d="${TUFT_LINES}" fill="none" ${LINE} stroke-width="1.5"/></g>
+      <path class="py-outline" d="${BODY}" fill="none" ${LINE} stroke-width="3"/>
+      ${pose === 'cab' ? '' : GYM}
       ${look.outfit ? jacket(id) : ''}
-      ${gym ? GYM : ''}
-      <path d="${EGG}" fill="none" ${o()}/>
       ${look.backpack ? STRAPS : ''}
-      <g class="py-eye py-eye-l">${EYES[m][0]}</g>
-      <g class="py-eye py-eye-r">${EYES[m][1]}</g>
-      <g class="py-beak">${BEAK[m]}</g>
-      ${m === 'rest' ? SLEEP : ''}
-      ${look.scarf ? `<g class="py-scarf">${pose === 'cab' ? SCARF_WIND : SCARF_TAIL}${SCARF_BAND}${pose === 'cab' ? '' : SCARF_KNOT}</g>` : ''}
-      ${hasHat(look.hat) ? `<g class="py-hat">${hatMarkup(look.hat)}</g>` : ''}
-      ${gym && m === 'hero' ? GYM_BELL : ''}
+      ${look.scarf ? scarf(pose) : ''}
+      ${flipper('l', FLIP_L, turnL)}
+      ${flipper('r', FLIP_R, turnR)}
+      <g class="py-eye py-eye-l">${eyes[0]}</g>
+      <g class="py-eye py-eye-r">${eyes[1]}</g>
+      <g class="py-beak">${BEAK}${SMILE[mood] ?? SMILE.open}</g>
+      ${mood === 'rest' ? `<path class="py-zz" d="M158 40H167L158 50H167" fill="none" ${LINE} stroke-width="2.2"/>` : ''}
+      ${look.hat && HATS[look.hat] ? `<g class="py-hat"><g transform="${HAT_FIT[look.hat] || HAT_FIT.cap}">${HATS[look.hat]}</g></g>` : ''}
     </g>
-    ${lamp ? `<g transform="${OLD}">
-      <path d="M10.5 126Q10.5 137.5 60.5 137.5Q110.5 137.5 110.5 126V140Q110.5 152 60.5 152Q10.5 152 10.5 140Z" fill="url(#${id}-base)" stroke="${INK_P}" stroke-width="1.8" stroke-linejoin="round"/>
-      <path d="M10.5 126Q10.5 137.5 60.5 137.5Q110.5 137.5 110.5 126" fill="none" stroke="#D49A5E" stroke-width="2" stroke-linecap="round"/></g>` : ''}`;
+    ${lamp ? `<g transform="scale(1.65289)">
+      <path d="M10.5 126Q10.5 137.5 60.5 137.5Q110.5 137.5 110.5 126V140Q110.5 152 60.5 152Q10.5 152 10.5 140Z" fill="url(#${id}-base)"/>
+      <path d="M10.5 126Q10.5 137.5 60.5 137.5Q110.5 137.5 110.5 126" fill="none" stroke="#D49A5E" stroke-width="2" stroke-linecap="round"/>
+      <path d="M11.5 141Q12 150.5 60.5 150.5Q109 150.5 109.5 141" fill="none" stroke="#5E3414" stroke-width="1.4" stroke-linecap="round" opacity=".7"/></g>` : ''}`;
   return markup;
+}
+
+// The legibility rule: the belly words and both dumbbells show only where Pengu is on screen at 120px
+// tall or more (the Pengu tab's showcase, at phone widths); smaller, the plain body and face show.
+// pengu.css hides .py-gym unless the drawing carries .is-gym, which this sets from Pengu's measured height
+// and keeps up to date as the drawing resizes. A drawing that is never on screen (the saved postcard
+// picture) has no stylesheet and keeps them: it is drawn large.
+export const GYM_MIN_PX = 120;
+export function fitGym(svg) {
+  if (typeof ResizeObserver !== 'function' || !svg.querySelector('.py-gym')) return svg;
+  const body = svg.querySelector('.py-body');
+  const watch = new ResizeObserver(() => {
+    if (!svg.isConnected) { watch.disconnect(); return; }
+    const tall = body.getBoundingClientRect().height;
+    if (tall) svg.classList.toggle('is-gym', tall >= GYM_MIN_PX);
+  });
+  watch.observe(svg);
+  return svg;
 }
 
 function svgEl(viewBox, cls) {
@@ -205,41 +268,38 @@ function svgEl(viewBox, cls) {
   return svg;
 }
 
-// stand: the spec's canvas. bust: head and shoulders. lamp: room for the base and its glow.
-const VIEW = { stand: '0 0 200 240', lamp: '-27 -53 255 300', bust: '12 -10 176 188' };
+const VIEW = { stand: '0 0 200 240', lamp: '-26.4 -33.1 252.9 297.5', bust: '13.2 3.3 173.6 185.1' };
 
 // pose: 'stand' (full body), 'bust' (head and shoulders, for the avatar and toasts). base: the lamp base.
-// mood: 'hero' | 'cheer' | 'rest'. gym: belly words and dumbbells (only where Pengu is 120px tall or more).
-// (The old option name `view` still works.)
-export function penguFigure(look, { cls = '', pose, view, base = false, mood = 'hero', gym = false } = {}) {
+// mood: see penguMarkup. (The old option name `view` still works.)
+export function penguFigure(look, { cls = '', pose, view, base = false, mood = 'open' } = {}) {
   const p = pose || view || 'stand';
   const svg = svgEl(p === 'bust' ? VIEW.bust : base ? VIEW.lamp : VIEW.stand, `py-art py-pengu-art ${cls}`.trim());
-  svg.innerHTML = penguMarkup(look, { pose: p === 'bust' ? 'bust' : 'stand', base, mood, gym: gym && p !== 'bust' });
-  return svg;
+  svg.innerHTML = penguMarkup(look, { pose: p === 'bust' ? 'bust' : 'stand', base, mood });
+  return fitGym(svg);
 }
 
-// Celebrating: the big face that rises like a sun on the reward sheet, with happy eyes and an open beak.
-// It wears the same hat as Pengu (the face is only the top of the head, so the scarf and pack stay out
-// of view). The space above the dome is kept for hats, with or without one, so the face never shifts.
-const FACE_HAT = { old: 'translate(63 2) scale(2)', gear: 'translate(63 -6) scale(1.2)' };
-const DOME = 'M6 170C6 92 86 42 181 42C276 42 354 94 354 170';
+// The big simple face that rises like a sun on the reward sheet: Pengu happy (derived from the drawing):
+// the feather spikes, matching happy eyes, the coral beak open in a smile. It wears the same hat as Pengu
+// (the face is only the top of the head, so the scarf and pack stay out of view). The space above the dome
+// is kept for hats, with or without one, so the face never shifts.
+const FACE_HAT = 'translate(63 2) scale(2)';
+const FACE_FEATHERS = [[60, 134, 78, 100, 24], [84, 114, 108, 76, 28], [112, 96, 142, 60, 30], [148, 86, 179, 47, 31],
+  [186, 84, 217, 49, 30], [222, 89, 250, 60, 28], [252, 98, 277, 75, 24]].map(feather);
 export function faceFigure(cls = '', look = {}) {
-  const id = `pf${++uid}`;
   const svg = svgEl('0 -26 360 196', `py-art py-face ${cls}`.trim());
-  const hat = !hasHat(look.hat) ? '' : `<g class="py-hat"><g transform="${GEAR_HATS[look.hat] ? FACE_HAT.gear : FACE_HAT.old}">${GEAR_HATS[look.hat] || HATS[look.hat]}</g></g>`;
+  const hat = look.hat && HATS[look.hat] ? `<g class="py-hat"><g transform="${FACE_HAT}">${HATS[look.hat]}</g></g>` : '';
   svg.innerHTML = `
-    <defs><clipPath id="${id}-dome"><path d="${DOME}Z"/></clipPath></defs>
+    <defs><clipPath id="pf${++uid}-dome"><path d="M6 170C6 92 86 42 181 42C276 42 354 94 354 170Z"/></clipPath></defs>
     <g class="py-face-body">
-      <path d="${DOME}Z" fill="${PINK}"/>
-      <g clip-path="url(#${id}-dome)">
-        <path d="M0 110L44 94L62 106L88 86L108 100L136 82L158 96L186 84L204 98L228 88L246 104L266 86L312 70V30H0Z" fill="${INK_P}" fill-opacity=".55"/>
-        <path d="M78 66l22 24M116 54l24 26M158 50l26 30M202 56l22 28M240 70l14 20" fill="none" stroke="${INK_P}" stroke-width="2.6" stroke-linecap="round"/>
-      </g>
-      <path d="${DOME}" fill="none" ${o(5)}/>
-      <path d="M110 128Q129 104 148 126" fill="none" ${o(7)}/>
-      <path d="M216 124Q229 108 243 123" fill="none" ${o(5.6)}/>
-      <path d="M168 143Q181 147 194 143Q190 162 181 164Q172 162 168 143Z" fill="#E5532F" ${o(4)}/>
-      <path d="M164 131Q181 124 198 131Q192 142 181 144.5Q170 142 164 131Z" fill="${CORAL}" ${o(4)}/>
+      <path d="M6 170C6 92 86 42 181 42C276 42 354 94 354 170Z" fill="${PINK}"/>
+      <g clip-path="url(#pf${uid}-dome)"><g fill="${PEN}" fill-opacity=".55">${FACE_FEATHERS.map((f) => `<path d="${f.leaf}"/>`).join('')}</g>
+        <path d="${[1, 2, 3, 4, 5].map((i) => FACE_FEATHERS[i].quill).join('')}" fill="none" ${LINE} stroke-width="3"/></g>
+      <path d="M6 170C6 92 86 42 181 42C276 42 354 94 354 170" fill="none" ${LINE} stroke-width="5"/>
+      <path d="M112 116Q127 96 142 116" fill="none" ${LINE} stroke-width="8"/>
+      <path d="M216 117Q231 97 246 117" fill="none" ${LINE} stroke-width="8"/>
+      <path d="M166 122Q181 116 196 122Q194 132 187 137Q183 140 181 140Q179 140 175 137Q168 132 166 122Z" fill="${CORAL}" ${LINE} stroke-width="4.4"/>
+      <path d="M161 148Q181 160 201 148" fill="none" ${LINE} stroke-width="4.4"/>
     </g>${hat}`;
   return svg;
 }
@@ -344,7 +404,7 @@ function trainMarkup(look, { rider = true, night = false } = {}) {
     <path d="M256 112.4V139.6M264 119.2V139.6M272 126.4V139.6M280 133V139.6" stroke="${p.rim}" stroke-width="2.2" stroke-linecap="round"/>
     <path d="${softRect(12, 4, 92, 102, 7, { seed: 8, amp: 0.7 })}" fill="url(#${id}-cab)" ${o}/>
     <path d="${softRect(22, 12, 72, 70, 10, { seed: 9, amp: 0.6 })}" fill="${night ? '#0F131C' : '#A8D8EA'}" ${o}/>
-    ${rider ? `<g class="py-rider"><g transform="translate(18 6) scale(0.4)">${penguMarkup(look, { pose: 'cab' })}</g></g>` : ''}
+    ${rider ? `<g class="py-rider"><g transform="translate(21.7 19.7) scale(0.363)">${penguMarkup(look, { pose: 'cab' })}</g></g>` : ''}
     <path d="${softRect(12, 80, 92, 26, 5, { seed: 10, amp: 0.5 })}" fill="${p.lo}" ${o}/>
     <path d="${softRect(21, 86, 74, 14, 3, { seed: 11, amp: 0.5 })}" fill="${acc}"/>
     <path d="${softRect(4, -4, 108, 12, 6, { seed: 12, amp: 0.5 })}" fill="${acc}" ${o}/>
@@ -365,23 +425,14 @@ export function trainFigure(look, { cls = '', rider = true, night = false } = {}
 
 // The Pengu tab's showcase: Pengu glowing in the lamp base, stepped out of the cab, with the train and
 // its upgrades behind on a short rail. Only Pengu moves (motion.js); the train stays put.
-export function sceneFigure(look, cls = '', { night = false, gym = true } = {}) {
+export function sceneFigure(look, cls = '', { night = false } = {}) {
   const x0 = look.car ? -118 : -8;
   const svg = svgEl(`${x0} -14 ${304 - x0} 168`, `py-art ${cls}`.trim());
   svg.innerHTML = `
     <path d="M${x0} 148Q${(x0 + 304) / 2} 146.6 304 148.4" fill="none" stroke="#9A8F88" stroke-width="2" stroke-linecap="round" opacity=".6"/>
     ${trainMarkup(look, { rider: false, night })}
-    <g transform="translate(0.5 17) scale(0.57)">${penguMarkup(look, { pose: 'stand', base: true, gym })}</g>`;
-  return svg;
-}
-
-// The art spec's legibility rule, for a drawing whose size follows the screen: `units` is how tall Pengu
-// is in the drawing's own space. Under 120px on screen, the belly words and dumbbells are hidden.
-export function fitGym(svg, units = 137) {
-  const box = svg.getBoundingClientRect();
-  const vb = svg.viewBox.baseVal;
-  if (!box.height || !vb || !vb.height) return;
-  svg.classList.toggle('is-small', (box.height / vb.height) * units < 120);
+    <g transform="translate(0.5 -15.5) scale(0.67)">${penguMarkup(look, { pose: 'stand', base: true })}</g>`;
+  return fitGym(svg);
 }
 
 // Small tiles for the upgrade lists: the item on its own.

@@ -233,9 +233,12 @@ test('motion rules: nothing loops, one reaction under a second, and reduced moti
   assert.doesNotMatch(read('js/pengyu/history.js'), /cheered|\.celebrate\(/, 'opening History is no cause for a cheer');
 });
 
-test('one primary action per screen, no blur, a light stage, and Pengu on every screen', () => {
+test('one primary action per screen, frosted glass in range, a light stage, and Pengu on every screen', () => {
   const css = read('pengu.css');
-  assert.doesNotMatch(css, /backdrop-filter/);
+  assert.match(css, /--blur: (?:[89]|1[0-6])px;/, 'glass blur stays subtle: 8 to 16px');
+  assert.match(css, /backdrop-filter: blur\(var\(--blur\)\)/, 'frosted glass is deliberate founder direction, not cleanup');
+  assert.match(css, /@supports not \(\(backdrop-filter: blur\(1px\)\)/, 'a solid fallback is declared where blur is unsupported');
+  assert.match(css, /\.glass, \.tabbar, \.py-stage \{ background: var\(--glass-solid\);/, 'the fallback is solid warm white');
   assert.match(css, /--stage: var\(--card\);/);
   assert.doesNotMatch(css, /#141213|radial-gradient\(130%/, 'no dark card');
   assert.match(read('js/pengyu/shop.js'), /primary === `unlock-\$\{key\}` \? 'glass-coral' : 'btn-secondary'/);
