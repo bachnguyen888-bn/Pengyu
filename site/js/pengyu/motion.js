@@ -47,7 +47,7 @@ function sparkle(svg) {
 
 // Bring a Pengu drawing to life. Options: follow (eyes follow the pointer), hop (tap to hop).
 // Returns { hop, celebrate, stop }.
-export function bindPengu(svg, { follow = true, hop = true } = {}) {
+export function bindPengu(svg, { follow = true, hop = true, hopPx = 18 } = {}) {
   const root = svg && svg.querySelector('.py-pengu');
   if (!root) return null;
   const eyes = [...svg.querySelectorAll('.py-eye')];
@@ -68,13 +68,14 @@ export function bindPengu(svg, { follow = true, hop = true } = {}) {
     animate(tail, { rotate: [0, 10 * k, -6 * k, 2 * k, 0], delay: 100, duration: 780, ease: 'outQuad' });
   };
 
-  // Hop: squash, rise, fall, land squash, spring settle. Origin at the feet (pengu.css).
+  // Hop: squash, rise, fall, land squash, spring settle. Origin at the feet (pengu.css). The Today hero
+  // rides low in its card, so its hop is smaller (hopPx) and the head never clips the card's top.
   const doHop = () => {
     if (busy || reducedMotion() || !svg.isConnected) return;
     busy = true;
     createTimeline({ onComplete: () => { busy = false; } })
       .add(root, { scaleX: 1.08, scaleY: 0.9, duration: 90, ease: 'outQuad' })
-      .add(root, { translateY: -18, scaleX: 0.95, scaleY: 1.08, duration: 180, ease: 'outQuad' })
+      .add(root, { translateY: -hopPx, scaleX: 0.95, scaleY: 1.08, duration: 180, ease: 'outQuad' })
       .add(root, { translateY: 0, scaleX: 1, scaleY: 1, duration: 160, ease: 'inQuad' })
       .add(root, { scaleX: 1.04, scaleY: 0.92, duration: 80, ease: 'outQuad' })
       .add(root, { scaleX: 1, scaleY: 1, ease: settle });
@@ -89,7 +90,7 @@ export function bindPengu(svg, { follow = true, hop = true } = {}) {
     busy = true;
     createTimeline({ onComplete: () => { busy = false; } })
       .add(root, { scaleX: 1.06, scaleY: 0.92, duration: 80, ease: 'outQuad' })
-      .add(root, { translateY: -16, scaleX: 0.96, scaleY: 1.06, duration: 170, ease: 'outQuad' })
+      .add(root, { translateY: -Math.round(hopPx * 0.9), scaleX: 0.96, scaleY: 1.06, duration: 170, ease: 'outQuad' })
       .add(root, { translateY: 0, scaleX: 1, scaleY: 1, duration: 150, ease: 'inQuad' })
       .add(root, { scaleX: 1.03, scaleY: 0.94, duration: 70, ease: 'outQuad' })
       .add(root, { scaleX: 1, scaleY: 1, duration: 130, ease: 'outQuad' });

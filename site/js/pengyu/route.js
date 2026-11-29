@@ -15,9 +15,9 @@
 import * as S from './state.js';
 import { downloadIcs } from './ics.js';
 import { h, icon, weekday, monthDay, clock } from './ui.js';
-import { penguFigure, trainFigure, faceFigure, glyph, skyFigure } from './art.js';
+import { penguFigure, trainFigure, heroFigure, faceFigure, glyph, skyFigure } from './art.js';
 import { bindPengu, rollTrain, fillStation, sheetIn, sheetOut, rise, reducedMotion, fishToken } from './motion.js';
-import { wobblyLine, ring, check, softRect } from './ink.js';
+import { wobblyLine, ring, check } from './ink.js';
 import { countTo, toast as fxToast } from '../fx.js';
 import { tipWanted, saveBackup } from './backup.js';
 import { buildWindow } from './window.js';
@@ -152,10 +152,10 @@ function beginState(r, ahead) {
 }
 
 // ---------- The route ----------
-function stationNode(s, i, count, arriving) {
+function stationNode(s, i, count, arriving, next = false) {
   const date = S.parseKey(s.day);
   const stamped = Boolean(S.state.log[s.day] && S.state.log[s.day].comeback);
-  const li = h('li', { class: `py-station is-${s.status}${arriving ? ' is-arriving' : ''}` },
+  const li = h('li', { class: `py-station is-${s.status}${arriving ? ' is-arriving' : ''}${next ? ' is-next' : ''}` },
     lineArt('py-ring', '0 0 40 40', `
       <path class="py-ring-line" d="${ring(20, 20, 15, { seed: 11 + i * 7 })}"/>
       <circle class="py-ring-fill" cx="20" cy="20" r="15.6"/>
@@ -171,17 +171,27 @@ function stationNode(s, i, count, arriving) {
 }
 
 function routeBlock(r, look, arriving, ahead) {
-  const ties = Array.from({ length: 30 }, (_, i) => `M${18 + i * 33.5 + (i % 3) * 1.4} ${1.4 + (i % 2) * 0.5}V${6.6 - (i % 4) * 0.4}`).join('');
+  // One line, not two: the train rides the rail, and the stations sit on it. The part already travelled
+  // is pink (the done rail, clipped from the depot to the train's nose); the part ahead stays grey.
+  // The depot is a start station: a ring with a dot, at the train's nose before any workout. Stops the
+  // train has passed hide under it (pengu.css); the next stop is coral.
+  const at = r ? r.trainAt / r.stations.length : 0;
+  const next = S.nextStop();
+  const nextDay = ahead ? (r && r.stations[0] ? r.stations[0].day : null) : (next ? next.day : null);
+  const rail = wobblyLine(0, 1000, 4, { seed: 5, amp: 0.7, step: 64 });
   // is-n4: four stops sit closest together, so their weekday labels shorten sooner (pengu.css).
   const wrap = h('div', { class: `py-route-wrap${look.car ? ' has-car2' : ''}${r ? (r.stations.length > 3 ? ' is-n4' : '') : ' is-empty'}` },
-    lineArt('py-rail', '0 0 1000 8', `<path d="${wobblyLine(0, 1000, 4, { seed: 5, amp: 0.7, step: 64 })}"/><path d="${ties}"/>`, true),
-    lineArt('py-route-line', '0 0 1000 6', `<path d="${wobblyLine(0, 1000, 3, { seed: 9, amp: 0.9, step: 72 })}"/>`, true),
+    lineArt('py-rail', '0 0 1000 8', `<path d="${rail}"/>`, true),
+    lineArt('py-rail-done', '0 0 1000 8', `<path d="${rail}"/>`, true),
     h('ol', { class: 'py-route', 'aria-label': !r ? 'No workouts planned yet' : ahead ? 'Workouts next week' : 'Workouts this week' },
-      h('li', { class: 'py-depot', 'aria-hidden': 'true' }, lineArt('py-depot-art', '0 0 14 14', `<path d="${softRect(1, 1, 12, 12, 3, { seed: 4, amp: 0.5 })}"/>`)),
-      r ? r.stations.map((s, i) => stationNode(s, i, r.stations.length, arriving === s.day)) : null));
+      h('li', { class: 'py-depot', 'aria-hidden': 'true' }, lineArt('py-depot-art', '0 0 40 40', `
+        <path class="py-depot-ring" d="${ring(20, 20, 15, { seed: 3 })}"/>
+        <circle class="py-depot-dot" cx="20" cy="20" r="5"/>`)),
+      r ? r.stations.map((s, i) => stationNode(s, i, r.stations.length, arriving === s.day, s.day === nextDay)) : null));
   wrap.querySelector('.py-depot').style.setProperty('--at', '0');
-  const train = h('div', { class: 'py-train', 'aria-hidden': 'true' }, trainFigure(look, { cls: 'py-train-svg', night: night() }));
-  train.style.setProperty('--at', String(r ? r.trainAt / r.stations.length : 0));
+  wrap.style.setProperty('--at', String(at));
+  const train = h('div', { class: 'py-train', 'aria-hidden': 'true' }, heroFigure(look, { night: night() }));
+  train.style.setProperty('--at', String(at));
   wrap.append(train);
   // A tap on the route opens the week too; keyboards and screen readers use the button below it.
   if (r) wrap.append(h('button', { class: 'py-route-open', type: 'button', tabindex: '-1', 'aria-hidden': 'true', onclick: openWeek }));
@@ -225,7 +235,10 @@ function arrive(view, expected = pending) {
   if (!p || !p.res || !view.isConnected) { if (tk) tk.drop(); return; }
   const r = S.route();
   const st = view.querySelector('.py-station.is-arriving');
-  if (st) { st.classList.remove('is-arriving'); fillStation(st); }
+  if (st) {
+    fillStation(st);   // the ring fills and the check draws, seen for a beat, then the stop hides under the train
+    setTimeout(() => st.classList.remove('is-arriving'), 1200);
+  }
   if (r) {
     view.querySelector('.py-count-n').textContent = `${r.done} of ${r.target}`;
     const g = goal();
@@ -441,9 +454,9 @@ function openTip() {
       // The local-data note, with Save a backup and Restore from a backup directly under it.
       h('p', { class: 'py-tip-note py-handoff' }, 'Progress is saved in this browser. Another browser or Home Screen app may have a separate save.'),
       h('div', { class: 'py-tip-actions py-handoff-actions' },
-        h('button', { class: 'btn glass-coral', type: 'button', id: 'py-tip-backup', onclick: () => { saveBackup(); status.textContent = 'Backup saved. Keep the file somewhere safe.'; } }, 'Save a backup'),
+        h('button', { class: 'btn btn-secondary btn-sm', type: 'button', id: 'py-tip-backup', onclick: () => { saveBackup(); status.textContent = 'Backup saved. Keep the file somewhere safe.'; } }, 'Save a backup'),
         // Restore asks first, as always: the file is checked, then Settings shows what it holds and waits for Restore.
-        h('button', { class: 'btn btn-secondary', type: 'button', id: 'py-tip-restore', onclick: () => file.click() }, 'Restore from a backup')),
+        h('button', { class: 'btn btn-secondary btn-sm', type: 'button', id: 'py-tip-restore', onclick: () => file.click() }, 'Restore from a backup')),
       file,
       status,
       h('p', { class: 'py-tip-note' }, 'Already have progress here? Save a backup, then restore it in the Home Screen app.'),
@@ -586,6 +599,20 @@ export function renderToday(root, rerender, { onShop = () => {}, onPlan = () => 
   else if (r) countText = ['Workouts this week: ', h('span', { class: 'py-count-n' }, `${before ? before.count : r.done} of ${r.target}`)];
   const count = h('h2', { class: 'py-count', id: 'py-count', tabindex: '-1' }, countText);
   const streak = S.weekStreak();
+  const beginBtn = b.logged || b.waiting
+    ? h('button', { class: `py-begin-btn is-logged${b.logged && pending ? ' is-new' : ''}`, type: 'button', 'aria-disabled': 'true' }, icon(b.logged ? 'i-check' : 'i-calendar'), b.label)
+    : h('button', { class: 'py-begin-btn glass-coral', type: 'button', onclick: b.repeat ? repeatPlan : b.plan ? onPlan : begin }, b.label);
+  const countDiv = h('div', {}, count, g ? h('p', { class: `py-goal${g.calm ? ' is-calm' : ''}` }, g.text) : !r ? (review ? repeatCard(review) : [howItWorks(), firstGoalCard()]) : null);
+  const changeP = b.change ? h('p', { class: 'py-caption' }, h('button', { class: 'link', type: 'button', id: 'py-change-plan', onclick: () => onPlan() }, 'Change days, time or place')) : null;
+  const captionP = b.caption ? h('p', { class: 'py-caption' }, b.caption) : null;
+  // With no plan the Begin sits right under the picture, and the steps and goal follow it; with a plan
+  // the order stays as it was, so the Log button never moves.
+  const streakChip = streak >= 1 ? h('p', { class: 'py-streak-chip' }, 'Week streak ', h('strong', {}, String(streak))) : null;
+  const route = routeBlock(r, look, before && pending.arriving ? S.today() : '', ahead);
+  const onwardDiv = r && ahead ? h('div', { class: 'py-onward' }, goalRow(), windowButton()) : r && S.logPreview().kind !== 'planned' ? onward() : null;
+  const stageKids = r
+    ? [streakChip, route, daysButton(), countDiv, beginBtn, changeP, captionP, onwardDiv]
+    : [streakChip, route, beginBtn, changeP, captionP, countDiv];
 
   const view = h('div', { class: 'py-today' },
     skyFigure(),   // behind everything: a still sky (pengu.css)
@@ -593,18 +620,7 @@ export function renderToday(root, rerender, { onShop = () => {}, onPlan = () => 
       h('p', { class: 'py-fishpill glass', 'aria-label': `${shownFish} Fish` }, icon('i-fish'), fishN, ' Fish'),
       h('button', { class: 'py-avatar-btn glass-pink', type: 'button', 'aria-label': 'Open Pengu', onclick: () => onShop() }, penguFigure(look, { pose: 'bust' }))),
     h('h1', { class: 'py-greet' }, S.greeting()),
-    h('section', { class: `py-stage${r && !ahead && S.logPreview().kind !== 'planned' ? ' is-full' : !r && !review ? ' is-first' : ''}`, 'aria-labelledby': 'py-count' },
-      streak >= 1 ? h('p', { class: 'py-streak-chip' }, 'Week streak ', h('strong', {}, String(streak))) : null,
-      routeBlock(r, look, before && pending.arriving ? S.today() : '', ahead),
-      r ? daysButton() : null,
-      h('div', {}, count, g ? h('p', { class: `py-goal${g.calm ? ' is-calm' : ''}` }, g.text) : !r ? (review ? repeatCard(review) : [howItWorks(), firstGoalCard()]) : null),
-      b.logged || b.waiting
-        ? h('button', { class: `py-begin-btn is-logged${b.logged && pending ? ' is-new' : ''}`, type: 'button', 'aria-disabled': 'true' }, icon(b.logged ? 'i-check' : 'i-calendar'), b.label)
-        : h('button', { class: 'py-begin-btn glass-coral', type: 'button', onclick: b.repeat ? repeatPlan : b.plan ? onPlan : begin }, b.label),
-      b.change ? h('p', { class: 'py-caption' }, h('button', { class: 'link', type: 'button', id: 'py-change-plan', onclick: () => onPlan() }, 'Change days, time or place')) : null,
-      b.caption ? h('p', { class: 'py-caption' }, b.caption) : null,
-      // After a log or on a day between planned workouts: the next stop and Pengu's next goal.
-      r && ahead ? h('div', { class: 'py-onward' }, goalRow(), windowButton()) : r && S.logPreview().kind !== 'planned' ? onward() : null));
+    h('section', { class: `py-stage${r && !ahead && S.logPreview().kind !== 'planned' ? ' is-full' : !r && !review ? ' is-first' : ''}`, 'aria-labelledby': 'py-count' }, ...stageKids));
   root.append(view);
 
   // Roll the train in from where it stood, if a log just happened.
@@ -616,13 +632,13 @@ export function renderToday(root, rerender, { onShop = () => {}, onPlan = () => 
     train.style.setProperty('--at', String(lastAt));
     const fromLeft = train.offsetLeft;
     train.style.setProperty('--at', String(at));
-    rollTrain(train, fromLeft - toLeft, { wheelPx: 19 * (train.offsetHeight / 168), onArrive: () => setTimeout(() => arrive(view, arrival), 0) });
+    rollTrain(train, fromLeft - toLeft, { wheelPx: 9.5 * (train.offsetHeight / 178), onArrive: () => setTimeout(() => arrive(view, arrival), 0) });
   } else if (pending) {
     setTimeout(() => arrive(view, arrival), 0);
   }
   lastAt = at;
 
-  bound.push(bindPengu(train.querySelector('svg'), { follow: true, hop: true }));
+  bound.push(bindPengu(train.querySelector('svg'), { follow: true, hop: true, hopPx: 8 }));
   bound.push(bindPengu(view.querySelector('.py-avatar-btn svg'), { follow: true, hop: false }));
   if (focus || requestFocus) { requestFocus = false; count.focus({ preventScroll: true }); }
   if (focus === 'first-plan') inviteTimer = setTimeout(() => {

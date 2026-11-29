@@ -27,7 +27,7 @@ function renderSettings(root, rerender, data) {
   root.append(
     h('div', { class: 'py-view-head' }, h('h1', { class: 'py-view-title' }, 'Settings'), penguFigure(S.look(), { cls: 'py-head-art', pose: 'bust' })),
     h('p', { class: 'small muted' }, 'Your plans and progress stay in this browser. No account, cloud sync, tracking or ads.'));
-  if (History.renderData) History.renderData(root, rerender, { ...data, primary: true });
+  if (History.renderData) History.renderData(root, rerender, { ...data });
   root.append(appFooter());
 }
 

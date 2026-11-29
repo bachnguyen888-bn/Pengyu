@@ -243,7 +243,7 @@ export function renderShop(root, rerender, { preview = '', fresh = false } = {})
 
   root.append(h('div', { class: 'py-shop' },
     h('div', { class: 'py-topbar' },
-      h('p', { class: 'py-fishpill glass', 'aria-label': `${balance} Fish` }, icon('i-fish'), fishN)),
+      h('p', { class: 'py-fishpill glass', 'aria-label': `${balance} Fish` }, icon('i-fish'), fishN, ' Fish')),
     h('h1', { class: 'py-view-title' }, 'Pengu'),
     h('figure', { class: `py-show${item ? ' is-preview' : ''}` },
       h('div', { class: 'py-show-stage' }, item ? h('p', { class: 'py-preview-badge', 'aria-hidden': 'true' }, 'Preview') : null, scene),

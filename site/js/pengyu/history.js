@@ -148,9 +148,9 @@ function lastBackupLine() {
   if (!at) return 'No backup saved yet.';
   return `Last backup saved ${new Date(at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}.`;
 }
-// `primary`: in Settings, Save a backup is the screen's one primary action, except while a picked backup
-// waits for its own Restore answer.
-function dataCard(rerender, onReset, onRestore, primary = false) {
+// Save a backup and Restore from a backup are one outlined style on every tab that has them, so the
+// pair never reads as two different kinds of action. (Reset everything is a ghost button below.)
+function dataCard(rerender, onReset, onRestore) {
   const file = h('input', { class: 'sr-only', type: 'file', accept: 'application/json,.json', tabindex: '-1', 'aria-hidden': 'true', onchange: (e) => readPicked(e, rerender) });
   const closeReset = () => { resetStep = 0; resetSaved = false; refocus = 'py-reset'; rerender(); };
   // The local-data note first, with Save a backup and Restore from a backup directly under it.
@@ -159,7 +159,7 @@ function dataCard(rerender, onReset, onRestore, primary = false) {
     h('p', { class: 'py-handoff' }, 'Progress is saved in this browser. Another browser or Home Screen app may have a separate save.'),
     h('div', { class: 'py-data-actions py-handoff-actions' },
       h('button', {
-        class: `btn ${primary && !(restore && !restore.error) ? 'btn-primary' : 'btn-secondary'} btn-sm`, type: 'button', id: 'py-backup',
+        class: 'btn btn-secondary btn-sm', type: 'button', id: 'py-backup',
         onclick: () => {
           saveBackup();
           toast('Backup saved.', 'Keep the file somewhere safe.');
@@ -511,9 +511,9 @@ export function renderHistory(root, rerender, { onReset = () => {}, onRestore = 
 
 // Both Settings and History use these same controls and confirmation steps. `fresh` means the tab was
 // just opened: a reset or restore step left open elsewhere starts closed here.
-export function renderData(root, rerender, { onReset = () => {}, onRestore = () => {}, fresh = false, primary = false } = {}) {
+export function renderData(root, rerender, { onReset = () => {}, onRestore = () => {}, fresh = false } = {}) {
   if (fresh) { resetStep = 0; resetSaved = false; restore = null; restoreRead += 1; refocus = ''; }
-  root.append(dataCard(rerender, onReset, onRestore, primary));
+  root.append(dataCard(rerender, onReset, onRestore));
   if (refocus) {
     const el = root.querySelector(`#${refocus}`);
     refocus = '';

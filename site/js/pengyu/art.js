@@ -24,7 +24,7 @@ const r1 = (v) => Math.round(v * 10) / 10;
 // The body: the founder's Illustrator trace of the pencil drawing (the path the 3D Inflate experiment was
 // built on), fitted to y 47 to 232. Only one tracing slip is gone: a 2-unit back-and-forth at the lower
 // left. Head and body are one shape.
-const BODY = 'M172.2 77.5C180.5 85.8 181.7 98.7 182.3 110.5C182.9 121 183.4 131.4 184 141.9C184.4 149.9 184.8 158.1 182.3 165.7C180.4 171.5 177 176.5 173.5 181.5C164.3 194.9 154.7 208.7 140.9 217.3C133.6 221.8 125.5 224.7 117.5 227.5C112.5 229.3 107.2 231.1 102.1 229.9C99.5 229.9 98.3 228.9 95.8 228.9C93 229.2 90 229 87.4 229.8C84 230.9 81.3 232 77.6 231.5C75.8 231.2 73.2 230.7 71.7 229.4C70.2 228 70.2 227.1 68 226.3C63.3 224.5 58.8 222.7 54.4 220.5C50.5 218.6 46.5 215 42.4 213.6C38.6 212.2 35.3 209.2 33.6 205.4C23.9 194.2 20.2 179.2 21.9 164.7C15.2 135.2 19.3 103.4 33.4 76.6C44.5 55.5 73.6 49.7 97.4 47.4C112.5 46 127.9 48 141.9 53.6C154.6 58.7 162.5 67.9 172.2 77.5Z';
+const BODY = 'M177.2 77.5C186.6 85.8 188.5 98.7 189.8 110.5C191 121 192.1 131.4 193.4 141.9C194.3 149.9 195.2 158.1 192.8 165.7C190.9 171.5 187.3 176.5 183.6 181.5C173.7 194.9 163.2 208.7 147.5 217.3C139.1 221.8 129.7 224.7 120.4 227.5C114.6 229.3 108.4 231.1 102.5 229.9C99.4 229.9 98 228.9 95.1 228.9C91.8 229.2 88.3 229 85.3 229.8C81.3 230.9 78.1 232 73.8 231.5C71.7 231.2 68.7 230.7 66.9 229.4C65.2 228 65.2 227.1 62.7 226.3C57.2 224.5 52 222.7 47 220.5C42.5 218.6 38 215 33.3 213.6C29 212.2 25.3 209.2 23.5 205.4C12.8 194.2 9.4 179.2 12 164.7C6.1 135.2 12.3 103.4 28.8 76.6C41.4 55.5 72.2 49.7 97.3 47.4C113.1 46 129.3 48 144.2 53.6C157.7 58.7 166.5 67.9 177.2 77.5Z';
 
 // The head tuft: dark feathers swept from the upper left, over the crown, down to just above the right eye,
 // as the pencil hatching runs. Each feather is its own leaf (narrow at the root, a curved point at the tip)
@@ -45,9 +45,9 @@ function feather([bx, by, tx, ty, w, bend = -0.07]) {
   };
 }
 // [root x, root y, tip x, tip y, width]
-const FEATHERS = [[34, 101, 41.5, 78, 10], [42, 89, 53, 64.5, 12], [53, 80, 66.5, 56, 13], [66.5, 73, 81.5, 50.5, 13],
-  [80.5, 69, 97.5, 48, 13], [95.5, 67, 113.5, 48, 12.5], [110.5, 67.5, 128.5, 51, 12], [124.5, 70, 142, 57, 11],
-  [137.5, 75, 155, 65, 10]].map(feather);
+const FEATHERS = [[28.4, 101, 37.4, 78, 10], [37.5, 89, 50.1, 64.5, 12], [49.6, 80, 64.6, 56, 13], [64.3, 73, 80.5, 50.5, 13],
+  [79.2, 69, 97.4, 48, 13], [95.2, 67, 114.2, 48, 12.5], [111.2, 67.5, 130, 51, 12], [126.1, 70, 144.4, 57, 11],
+  [140.1, 75, 158.4, 65, 10]].map(feather);
 const QUILLED = [1, 3, 5, 7, 8];
 const TUFT = FEATHERS.map((f) => `<path d="${f.leaf}"/>`).join('');
 const TUFT_LINES = QUILLED.map((i) => FEATHERS[i].quill).join('');
@@ -56,12 +56,12 @@ const TUFT_LINES = QUILLED.map((i) => FEATHERS[i].quill).join('');
 // identical filled ink dots, about 11 across, at the drawn positions. Happy (the reward) is two matching
 // upward arcs; resting is two matching closed downward curves. Both derived, not drawn by the founder.
 const EYES = {
-  open: [`<circle cx="78.5" cy="82.5" r="5.5" fill="${PEN}"/>`,
-    `<circle cx="133" cy="83.6" r="5.5" fill="${PEN}"/>`],
-  happy: [`<path d="M72.6 85.2Q78.5 77.4 84.4 85.2" fill="none" ${LINE} stroke-width="3.2"/>`,
-    `<path d="M127.1 85.6Q133 77.8 138.9 85.6" fill="none" ${LINE} stroke-width="3.2"/>`],
-  rest: [`<path d="M72.8 81.2Q78.5 87.4 84.2 81.2" fill="none" ${LINE} stroke-width="3"/>`,
-    `<path d="M127.3 82.2Q133 88.4 138.7 82.2" fill="none" ${LINE} stroke-width="3"/>`],
+  open: [`<circle cx="76.9" cy="82.5" r="5.5" fill="${PEN}"/><circle cx="74.7" cy="80.3" r="1.7" fill="#FFFFFF" opacity=".92"/>`,
+    `<circle cx="135.4" cy="83.6" r="5.5" fill="${PEN}"/><circle cx="133.2" cy="81.4" r="1.7" fill="#FFFFFF" opacity=".92"/>`],
+  happy: [`<path d="M70.6 85.2Q77 77.4 83.2 85.2" fill="none" ${LINE} stroke-width="3.2"/>`,
+    `<path d="M129.1 85.6Q135.3 77.8 141.8 85.6" fill="none" ${LINE} stroke-width="3.2"/>`],
+  rest: [`<path d="M70.8 81.2Q76.9 87.4 83.1 81.2" fill="none" ${LINE} stroke-width="3"/>`,
+    `<path d="M129.3 82.2Q135.5 88.4 141.5 82.2" fill="none" ${LINE} stroke-width="3"/>`],
 };
 // The beak: small, a soft downward-pointing rounded triangle, coral with an ink outline, and a short smile
 // line under it. Happy opens it into a bigger smile; resting drops the smile.
@@ -75,9 +75,9 @@ const SMILE = {
 // Flippers, not mirror images, held slightly out from the body: the left one longer, angling down and out
 // from the shoulder below the dumbbell; the right one shorter and rounder, tucked close. Each turns about
 // its shoulder (pengu.css).
-const FLIP_L = 'M44.2 142.6C36.2 146.1 27.2 156.1 21.2 167.1C17.5 173.7 15.1 180.5 16.3 184.5C17.5 188.1 22.1 186.5 26.3 182.3C33.3 175.3 40.7 165.3 45.3 156.3C47.7 151.7 48.3 145.5 44.2 142.6Z';
-const FLIP_R = 'M161.6 139.4C168.6 142.4 176.6 149.6 181.4 156.8C184 160.8 185 164.6 183.2 166C181 167.6 176.6 165 172.6 161.4C167.8 157 163.6 150.8 161.8 145.2C160.8 142.2 160.4 140 161.6 139.4Z';
-const flipper = (side, d, turn = '') => `<g class="py-flipper-${side}">${turn ? `<g transform="${turn}">` : ''}<path d="${d}" fill="${PINK}" ${LINE} stroke-width="3"/>${turn ? '</g>' : ''}</g>`;
+const FLIP_L = 'M37.9 142.6C28.9 146.1 18.4 156.1 11.1 167.1C6.6 173.7 3.5 180.5 4.6 184.5C5.8 188.1 11.2 186.5 16.1 182.3C24.4 175.3 33.2 165.3 38.7 156.3C41.5 151.7 42.4 145.5 37.9 142.6Z';
+const FLIP_R = 'M168.4 139.4C176.3 142.4 185.5 149.6 191.3 156.8C194.4 160.8 195.7 164.6 193.8 166C191.4 167.6 186.3 165 181.6 161.4C176 157 171.1 150.8 168.8 145.2C167.6 142.2 167.1 140 168.4 139.4Z';
+const flipper = (side, d, turn = '') => `<g class="py-flipper-${side}">${turn ? `<g transform="${turn}">` : ''}<path d="${d}" fill="${PINK}" ${LINE} stroke-width="3.6"/>${turn ? '</g>' : ''}</g>`;
 
 // A white tee on the belly with "Gym Lover" in blue on it and two dumbbells: only where it can be read
 // (fitGym). The shirt is a tee front — a shallow scoop neck, short sleeves, a hem just above the feet —
@@ -92,7 +92,7 @@ const GYM_WORD = 'M-15.7 0.21Q-17.66 0.21 -19.06 -0.46Q-20.46 -1.12 -21.22 -2.39
 const LOVER_WORD = 'M-26.77 0Q-26.99 0 -27.14 -0.15Q-27.29 -0.3 -27.29 -0.52V-14.18Q-27.29 -14.4 -27.14 -14.55Q-26.99 -14.7 -26.77 -14.7H-24.43Q-24.21 -14.7 -24.06 -14.55Q-23.91 -14.4 -23.91 -14.18V-2.82H-17.4Q-17.17 -2.82 -17.02 -2.67Q-16.87 -2.53 -16.87 -2.29V-0.52Q-16.87 -0.3 -17.02 -0.15Q-17.17 0 -17.4 0ZM-10.31 0.21Q-12.04 0.21 -13.21 -0.37Q-14.39 -0.94 -15.01 -2.01Q-15.63 -3.08 -15.7 -4.52Q-15.73 -4.93 -15.73 -5.47Q-15.73 -6.01 -15.7 -6.4Q-15.63 -7.86 -14.98 -8.92Q-14.33 -9.98 -13.16 -10.55Q-11.98 -11.13 -10.31 -11.13Q-8.64 -11.13 -7.46 -10.55Q-6.29 -9.98 -5.64 -8.92Q-4.99 -7.86 -4.92 -6.4Q-4.88 -6.01 -4.88 -5.47Q-4.88 -4.93 -4.92 -4.52Q-4.99 -3.08 -5.61 -2.01Q-6.23 -0.94 -7.41 -0.37Q-8.58 0.21 -10.31 0.21ZM-10.31 -2.11Q-9.28 -2.11 -8.76 -2.74Q-8.23 -3.38 -8.18 -4.63Q-8.16 -4.94 -8.16 -5.46Q-8.16 -5.98 -8.18 -6.29Q-8.23 -7.53 -8.76 -8.17Q-9.28 -8.81 -10.31 -8.81Q-11.33 -8.81 -11.86 -8.17Q-12.39 -7.53 -12.44 -6.29Q-12.46 -5.98 -12.46 -5.46Q-12.46 -4.94 -12.44 -4.63Q-12.39 -3.38 -11.86 -2.74Q-11.33 -2.11 -10.31 -2.11ZM0.77 0Q0.45 0 0.29 -0.16Q0.13 -0.32 0.03 -0.53L-3.92 -10.27Q-3.96 -10.36 -3.96 -10.46Q-3.96 -10.65 -3.82 -10.78Q-3.68 -10.92 -3.49 -10.92H-1.46Q-1.19 -10.92 -1.06 -10.78Q-0.92 -10.64 -0.88 -10.51L1.71 -3.58L4.3 -10.51Q4.36 -10.64 4.49 -10.78Q4.62 -10.92 4.88 -10.92H6.92Q7.11 -10.92 7.25 -10.78Q7.38 -10.65 7.38 -10.46Q7.38 -10.36 7.35 -10.27L3.4 -0.53Q3.32 -0.32 3.15 -0.16Q2.98 0 2.66 0ZM13.61 0.21Q11.21 0.21 9.79 -1.13Q8.37 -2.48 8.29 -5.04Q8.28 -5.21 8.28 -5.49Q8.28 -5.77 8.29 -5.93Q8.36 -7.56 9.02 -8.72Q9.68 -9.89 10.85 -10.51Q12.02 -11.13 13.6 -11.13Q15.37 -11.13 16.55 -10.41Q17.73 -9.69 18.33 -8.43Q18.93 -7.18 18.93 -5.56V-5.08Q18.93 -4.86 18.77 -4.72Q18.62 -4.57 18.4 -4.57H11.55Q11.55 -4.56 11.55 -4.51Q11.55 -4.45 11.55 -4.41Q11.57 -3.74 11.8 -3.18Q12.03 -2.62 12.49 -2.28Q12.94 -1.94 13.59 -1.94Q14.09 -1.94 14.43 -2.1Q14.77 -2.25 14.99 -2.46Q15.22 -2.67 15.32 -2.8Q15.51 -3.03 15.63 -3.09Q15.74 -3.14 15.98 -3.14H18.18Q18.38 -3.14 18.52 -3.02Q18.65 -2.9 18.63 -2.7Q18.61 -2.35 18.29 -1.85Q17.96 -1.36 17.33 -0.89Q16.71 -0.41 15.77 -0.1Q14.83 0.21 13.61 0.21ZM11.55 -6.49H15.67V-6.54Q15.67 -7.29 15.42 -7.85Q15.18 -8.41 14.71 -8.72Q14.25 -9.03 13.6 -9.03Q12.95 -9.03 12.49 -8.72Q12.02 -8.41 11.79 -7.85Q11.55 -7.29 11.55 -6.54ZM21.54 0Q21.32 0 21.17 -0.15Q21.02 -0.3 21.02 -0.52V-10.39Q21.02 -10.61 21.17 -10.77Q21.32 -10.92 21.54 -10.92H23.59Q23.81 -10.92 23.96 -10.77Q24.11 -10.61 24.11 -10.39V-9.55Q24.64 -10.21 25.41 -10.56Q26.19 -10.92 27.18 -10.92H28.08Q28.3 -10.92 28.45 -10.77Q28.59 -10.62 28.59 -10.4V-8.58Q28.59 -8.36 28.45 -8.21Q28.3 -8.07 28.08 -8.07H26.25Q25.31 -8.07 24.79 -7.55Q24.27 -7.03 24.27 -6.09V-0.52Q24.27 -0.3 24.12 -0.15Q23.97 0 23.75 0Z';
 const GYM = `
   <g class="py-gym">
-    <path class="py-shirt" d="${SHIRT}" fill="${WHITE}" ${LINE} stroke-width="3"/>
+    <path class="py-shirt" d="${SHIRT}" fill="${WHITE}" ${LINE} stroke-width="3.6"/>
     <g class="py-dumbbell py-dumbbell-l"><path d="M30.6 129.6L53.4 137.2" ${LINE} stroke-width="3"/>
       <ellipse cx="28.8" cy="128.8" rx="3.4" ry="5.7" fill="${PEN}" transform="rotate(18.5 28.8 128.8)"/>
       <ellipse cx="55.3" cy="137.8" rx="3.4" ry="5.7" fill="${PEN}" transform="rotate(18.5 55.3 137.8)"/></g>
@@ -105,7 +105,7 @@ const GYM = `
   </g>`;
 
 // Feet: two small dark ovals, half tucked under the body's bottom curve (drawn behind it).
-const FEET = `<g class="py-feet"><ellipse cx="81.6" cy="232.2" rx="9.4" ry="4.2" fill="${PEN}"/><ellipse cx="110.6" cy="230.6" rx="9.2" ry="4" fill="${PEN}"/></g>`;
+const FEET = `<g class="py-feet"><ellipse cx="78.5" cy="232.2" rx="10.5" ry="5.2" fill="${PEN}"/><ellipse cx="112.4" cy="230.6" rx="10.3" ry="4.8" fill="${PEN}"/></g>`;
 
 // ---------- Gear, drawn for the round body (derived: the founder has not drawn any gear yet) ----------
 // The pieces keep their earlier shapes and colours, placed on the new body with these fits.
@@ -143,7 +143,7 @@ const jacket = (id) => `
       <circle cx="80.5" cy="112" r="2.8" fill="#E9A825"/><circle cx="80.5" cy="112" r="1.1" fill="#B8861A"/>
       <circle cx="81" cy="126" r="2.8" fill="#E9A825"/><circle cx="81" cy="126" r="1.1" fill="#B8861A"/>
     </g></g>
-    <path d="${BODY}" fill="none" ${LINE} stroke-width="3" clip-path="url(#${id}-low)"/>
+    <path d="${BODY}" fill="none" ${LINE} stroke-width="3.6" clip-path="url(#${id}-low)"/>
   </g>`;
 
 // The scarf: a coral knit band with two stripe lines, and one tail that lags behind (its own group). The
@@ -164,7 +164,7 @@ const SCARF_WIND = `
     <path d="M30 92C18 86 6 94-14 82L-10 99C4 106 18 101 31 102Z" fill="#FF6B4A"/>
     <path d="M14 89.6L11.8 100.4M0 88.6L-2 99.6" stroke="#E5532F" stroke-width="2" stroke-linecap="round"/>
   </g>`;
-const scarf = (pose) => `<g class="py-scarf"><g transform="${ON_NECK}">${pose === 'cab' ? SCARF_WIND : SCARF_TAIL}${SCARF_BAND}<ellipse cx="${pose === 'cab' ? 78.5 : 92}" cy="97.5" rx="6" ry="5" fill="#F25A3A"/></g></g>`;
+const scarf = (pose) => `<g class="py-scarf"><g transform="${ON_NECK}">${pose === 'cab' || pose === 'ride' ? SCARF_WIND : SCARF_TAIL}${SCARF_BAND}<ellipse cx="${pose === 'cab' || pose === 'ride' ? 78.5 : 92}" cy="97.5" rx="6" ry="5" fill="#F25A3A"/></g></g>`;
 
 // Hats, drawn in their own small space (the reward face uses them too, at its own size).
 const HATS = {
@@ -201,7 +201,8 @@ const HATS = {
 };
 
 // Pengu wearing `look` (from state.look()), as markup in its own space.
-// pose: "stand", "cab" or "bust". base: sit in the lamp base (stand only).
+// pose: "stand", "cab", "bust" or "ride" (the Today hero: standing at the cab, feet on the ground,
+// scarf streaming, right flipper waving, shirt on). base: sit in the lamp base (stand only).
 // mood: "open" (the drawing), "happy" (flippers up, happy eyes, a bigger smile) or "rest" (eyes closed,
 // flippers tucked, a small z). Happy and rest are derived from the drawing; nothing in the app asks for
 // rest yet.
@@ -210,7 +211,7 @@ function penguMarkup(look, { pose = 'stand', base = false, mood = 'open' } = {})
   const lamp = pose === 'stand' && base;
   const eyes = EYES[mood] || EYES.open;
   const turnL = mood === 'happy' ? 'rotate(118 43 144)' : mood === 'rest' ? 'rotate(-14 43 144)' : '';
-  const turnR = pose === 'cab' ? 'rotate(-118 162 140)' : mood === 'happy' ? 'rotate(-118 162 140)' : mood === 'rest' ? 'rotate(14 162 140)' : '';
+  const turnR = pose === 'cab' || pose === 'ride' ? 'rotate(-118 162 140)' : mood === 'happy' ? 'rotate(-118 162 140)' : mood === 'rest' ? 'rotate(14 162 140)' : '';
   const markup = `
     <defs><clipPath id="${id}-body"><path d="${BODY}"/></clipPath>${look.outfit ? `<clipPath id="${id}-low"><rect x="0" y="150" width="200" height="92"/></clipPath>` : ''}${lamp ? `
       <radialGradient id="${id}-halo" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".95"/><stop offset=".45" stop-color="#FDE6F3" stop-opacity=".6"/><stop offset="1" stop-color="#FDE6F3" stop-opacity="0"/></radialGradient>
@@ -218,10 +219,10 @@ function penguMarkup(look, { pose = 'stand', base = false, mood = 'open' } = {})
     ${lamp ? `<circle class="py-halo" cx="100" cy="138.8" r="122.3" fill="url(#${id}-halo)"/><ellipse cx="100" cy="208.3" rx="82.6" ry="18.2" fill="#5E3414"/>` : ''}
     <g class="py-pengu">
       ${look.backpack ? backpack() : ''}
-      ${pose === 'stand' && !base ? FEET : ''}
+      ${pose === 'stand' && !base || pose === 'ride' ? FEET : ''}
       <g class="py-body"><path d="${BODY}" fill="${PINK}"/></g>
       <g class="py-tuft" clip-path="url(#${id}-body)"><g fill="${PEN}" fill-opacity=".55">${TUFT}</g><path d="${TUFT_LINES}" fill="none" ${LINE} stroke-width="1.5"/></g>
-      <path class="py-outline" d="${BODY}" fill="none" ${LINE} stroke-width="3"/>
+      <path class="py-outline" d="${BODY}" fill="none" ${LINE} stroke-width="3.6"/>
       ${pose === 'cab' ? '' : GYM}
       ${look.outfit ? jacket(id) : ''}
       ${look.backpack ? STRAPS : ''}
@@ -366,11 +367,11 @@ const extraCar = (id) => `
   </g>`;
 
 // rider: Pengu in the cab window. night: the headlamp glows a little brighter (after 7pm).
-function trainMarkup(look, { rider = true, night = false } = {}) {
+function trainMarkup(look, { rider = true, night = false, hero = false } = {}) {
   const id = `tr${++uid}`;
   const p = PAINT_COLORS[look.paint] || NAVY;
   const acc = look.paint === 'coral' ? '#D9472C' : '#FF6B4A';   // coral trim; warm red on the coral engine
-  const o = `stroke="${INK}" stroke-opacity=".42" stroke-width="1.2"`;
+  const o = `stroke="${INK}" stroke-opacity=".75" stroke-width="2.3"`;   // the same weight as Pengu's outline
   const lamp = look.headlamp
     ? `<path d="${softRect(236, 34, 20, 16, 4, { seed: 21 })}" fill="${p.hi}" ${o}/>
        <g class="py-lamp"><path class="py-lamp-cone" d="M262 42L300 26V58Z" fill="#FFE08A" opacity="${night ? 0.42 : 0.26}"/>
@@ -394,16 +395,16 @@ function trainMarkup(look, { rider = true, night = false } = {}) {
     ${look.decal && DECALS[look.decal] ? DECALS[look.decal] : ''}
     <path d="${softRect(236, 50, 20, 52, 9, { seed: 4 })}" fill="${p.lo}" ${o}/>
     <path d="${softRect(206, 28, 18, 28, 2, { seed: 5, amp: 0.4 })}" fill="${p.body}" ${o}/>
-    <path d="M196.4 16.2H233.6L225 32.2H205.2Z" fill="${p.hi}" stroke="${INK}" stroke-opacity=".42" stroke-width="1.2" stroke-linejoin="round"/>
+    <path d="M196.4 16.2H233.6L225 32.2H205.2Z" fill="${p.hi}" stroke="${INK}" stroke-opacity=".75" stroke-width="2.3" stroke-linejoin="round"/>
     <path d="${softRect(193, 10, 44, 8, 4, { seed: 6, amp: 0.4 })}" fill="${acc}" ${o}/>
     <path d="${softRect(160, 36, 26, 20, 11, { seed: 7, amp: 0.4 })}" fill="${p.hi}" ${o}/><circle cx="173" cy="36" r="3.4" fill="${p.rim}"/>
     <path d="M133 46h18M134 46v12M150 46v12" stroke="${p.rim}" stroke-width="2.5" stroke-linecap="round" fill="none"/>
     <path d="M136 59C136 51 139 48 142 48C145 48 148 51 148 59Z" fill="#E9A825"/><circle cx="142" cy="46" r="1.8" fill="#E9A825"/>
     ${lamp}
-    <path d="M250 106L288.4 140H250.4Z" fill="${acc}" stroke="${INK}" stroke-opacity=".42" stroke-width="1.2" stroke-linejoin="round"/>
+    <path d="M250 106L288.4 140H250.4Z" fill="${acc}" stroke="${INK}" stroke-opacity=".75" stroke-width="2.3" stroke-linejoin="round"/>
     <path d="M256 112.4V139.6M264 119.2V139.6M272 126.4V139.6M280 133V139.6" stroke="${p.rim}" stroke-width="2.2" stroke-linecap="round"/>
     <path d="${softRect(12, 4, 92, 102, 7, { seed: 8, amp: 0.7 })}" fill="url(#${id}-cab)" ${o}/>
-    <path d="${softRect(22, 12, 72, 70, 10, { seed: 9, amp: 0.6 })}" fill="${night ? '#0F131C' : '#A8D8EA'}" ${o}/>
+    ${hero ? '' : `<path d="${softRect(22, 12, 72, 70, 10, { seed: 9, amp: 0.6 })}" fill="${night ? '#0F131C' : '#A8D8EA'}" ${o}/>`}
     ${rider ? `<g class="py-rider"><g transform="translate(21.7 19.7) scale(0.363)">${penguMarkup(look, { pose: 'cab' })}</g></g>` : ''}
     <path d="${softRect(12, 80, 92, 26, 5, { seed: 10, amp: 0.5 })}" fill="${p.lo}" ${o}/>
     <path d="${softRect(21, 86, 74, 14, 3, { seed: 11, amp: 0.5 })}" fill="${acc}"/>
@@ -414,13 +415,25 @@ function trainMarkup(look, { rider = true, night = false } = {}) {
 }
 
 // Width ÷ height, and where the front (the cowcatcher's tip) sits across the width: the route stops the
-// train with its front at the last filled station.
-export const TRAIN_SHAPE = { plain: { ratio: 300 / 168, front: 288 / 300 }, car: { ratio: 412 / 168, front: 400 / 412 } };
+// train with its front at the last filled station. These are the Today hero's numbers (Pengu + train in
+// one 360×178 picture, 416 wide with the extra car).
+export const TRAIN_SHAPE = { plain: { ratio: 360 / 178, front: 294.2 / 360 }, car: { ratio: 416 / 178, front: 350.2 / 416 } };
 
 export function trainFigure(look, { cls = '', rider = true, night = false } = {}) {
   const svg = svgEl(look.car ? '-112 -8 412 168' : '0 -8 300 168', `py-art py-train-art ${cls}`.trim());
   svg.innerHTML = trainMarkup(look, { rider, night });
   return svg;
+}
+
+// The Today hero: one drawing — Pengu, big and shirted, standing at the cab of his train on the route's
+// rail. The train's nose is the progress marker; the stations sit on the same rail, below. The picture is
+// cropped tight to its content (Pengu's head to the train's wheels), so Pengu's body is 93% of its height.
+export function heroFigure(look, { night = false } = {}) {
+  const svg = svgEl(look.car ? '-56 16 416 178' : '0 16 360 178', 'py-art py-hero-art');
+  svg.innerHTML = `
+    <g transform="translate(150 113) scale(0.5)">${trainMarkup(look, { rider: false, night, hero: true })}</g>
+    <g transform="translate(8 -21) scale(0.9)">${penguMarkup(look, { pose: 'ride' })}</g>`;
+  return fitGym(svg);
 }
 
 // The Pengu tab's showcase: Pengu glowing in the lamp base, stepped out of the cab, with the train and

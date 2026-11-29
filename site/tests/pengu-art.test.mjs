@@ -1,5 +1,5 @@
 // The founder's Pengu ("Gym Lover"), as rules: the hand-traced body in its own 200 × 240 space, flat Pengu
-// pink with 3px ink outlines (round caps and joins), feathers as separate spikes (never one solid cap),
+// pink with 3.6px ink outlines (round caps and joins), feathers as separate spikes (never one solid cap),
 // matching eyes (two identical filled dots, about 11 across — the founder's Nov 27 decision), a white
 // shirt with "Gym Lover" in blue on it, a small coral beak with a smile line, every part motion.js moves
 // in its own group, gear drawn for the round body, and the legibility rule: the shirt, the belly words and
@@ -59,13 +59,13 @@ function box(d) {
   return { w: Math.max(...xs) - Math.min(...xs), h: Math.max(...ys) - Math.min(...ys) };
 }
 
-test('the drawing keeps its own 200 × 240 space, the traced body, flat Pengu pink and 3px ink outlines', () => {
+test('the drawing keeps its own 200 × 240 space, the traced body, flat Pengu pink and 3.6px ink outlines', () => {
   const stand = A.penguFigure(PLAIN, { pose: 'stand' });
   assert.equal(stand.attrs.viewBox, '0 0 200 240');
   const html = stand.html;
   const pink = /--pengu: (#[0-9A-F]{6});/.exec(read('pengu.css'))[1];
-  assert.match(group(html, 'py-body'), new RegExp(`<path d="M172\\.2 77\\.5C180\\.5 85\\.8[^"]*Z" fill="${pink}"/>`), 'the founder\'s trace, filled with the codebase pink');
-  assert.match(html, new RegExp(`class="py-outline" d="M172\\.2 77\\.5[^"]*Z" fill="none" stroke="${INK}" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"`));
+  assert.match(group(html, 'py-body'), new RegExp(`<path d="M177\\.2 77\\.5C186\\.6 85\\.8[^"]*Z" fill="${pink}"/>`), 'the founder\'s trace, filled with the codebase pink');
+  assert.match(html, new RegExp(`class="py-outline" d="M177\\.2 77\\.5[^"]*Z" fill="none" stroke="${INK}" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.6"`));
   assert.doesNotMatch(html, /Gradient|fill="url\(/, 'no gradients on Pengu: flat fills only');
   assert.doesNotMatch(html, /#F27FA8/, 'no blush');
 });
@@ -128,8 +128,8 @@ test('the 120px rule: the shirt, the belly words and both dumbbells only where P
   const gym = group(A.penguFigure(PLAIN, { pose: 'stand' }).html, 'py-gym');
   assert.equal((gym.match(/class="py-dumbbell /g) || []).length, 2, 'both dumbbells live in the gym group');
   assert.match(gym, /class="py-belly-words"/, 'and the words');
-  const shirt = /<path class="py-shirt" d="([^"]*)" fill="#FFFFFF" stroke="#2B2628"[^>]*stroke-width="3"/.exec(gym);
-  assert.ok(shirt, 'the shirt is white with a 3px ink outline');
+  const shirt = /<path class="py-shirt" d="([^"]*)" fill="#FFFFFF" stroke="#2B2628"[^>]*stroke-width="3.6"/.exec(gym);
+  assert.ok(shirt, 'the shirt is white with a 3.6px ink outline');
   const sb = box(shirt[1]);
   assert.ok(sb.w >= 100 && sb.w <= 130 && sb.h >= 60 && sb.h <= 85, `the shirt is a tee front on the belly (${sb.w.toFixed(1)} × ${sb.h.toFixed(1)})`);
   assert.match(gym, /class="py-belly-words" fill="#27648C"/, 'the words are blue on the shirt');

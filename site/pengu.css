@@ -258,7 +258,7 @@ html.is-splash .py-splash { display: grid; }
 /* ---------- 7. Today: "good evening." → the route → the count → Begin ---------- */
 .py-today { display: grid; gap: var(--s3); }
 /* The sky: bright blue with soft clouds and the sun, behind the stage. A still picture, always: nothing
-   drifts. No words sit on it: the greeting is on a paper tag, everything else on glass. */
+   drifts. Only the greeting sits on it, in plain ink; everything else is on glass. */
 .py-sky { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; background: linear-gradient(180deg, var(--sky) 0%, var(--sky-2) 78%, #C4E4EF 100%); }
 .py-sky svg { position: absolute; height: auto; }
 .py-sky-sun { top: -34px; left: calc(50% + min(50vw, 215px) - 104px); width: 150px; }
@@ -275,7 +275,7 @@ html.is-splash .py-splash { display: grid; }
 .py-fish-n { display: inline-block; min-width: 1ch; }
 .py-avatar-btn { width: 44px; height: 44px; padding: 0; border-radius: 50%; display: grid; place-items: center; }
 .py-avatar-btn svg { width: 38px; margin-top: 7px; }
-.py-greet { justify-self: start; max-width: 100%; padding: 0 12px 1px; border: 2.5px solid var(--ink); border-radius: 14px 17px 13px 16px / 16px 13px 17px 14px; background: var(--paper); box-shadow: 3px 3px 0 var(--ink); font-size: 2.125rem; line-height: 2.5rem; font-weight: 700; letter-spacing: -0.02em; overflow-wrap: anywhere; }   /* "afternoon." at 200% text on a narrow phone */
+.py-greet { justify-self: start; max-width: 100%; padding: 0; font-size: 1.25rem; line-height: 1.5rem; font-weight: 600; color: var(--ink); overflow-wrap: anywhere; }   /* plain ink on the sky: 7.9:1, no box, so the picture below it is the first thing seen */
 /* The stage: a frosted warm-white card floating over the sky, in a hand-drawn ink outline. Ink text on it
    stays 4.5:1 or better over the bluest sky (coral-ink 4.9:1, ink-2 6.5:1). */
 .py-stage {
@@ -286,28 +286,34 @@ html.is-splash .py-splash { display: grid; }
   box-shadow: 4px 4px 0 var(--ink); contain: paint;
 }
 /* The week streak, worn proudly: a sunny sticker in an ink line. */
-.py-streak-chip { justify-self: start; display: inline-flex; align-items: baseline; gap: 6px; padding: 3px 12px; border: 2px solid var(--ink); border-radius: var(--r-pill); background: var(--sun); color: var(--ink); font-size: 0.875rem; font-weight: 700; transform: rotate(-1.5deg); }
+.py-streak-chip { justify-self: start; display: inline-flex; align-items: baseline; gap: 6px; padding: 2px 12px; border: 2px solid var(--ink); border-radius: var(--r-pill); background: var(--sun); color: var(--ink); font-size: 0.875rem; font-weight: 700; line-height: 1.2; transform: rotate(-1.5deg); }
 .py-streak-chip strong { font-size: 1.0625rem; line-height: 1; }
 .py-streak-chip strong { font-variant-numeric: tabular-nums; }
-/* The route: the train rides a hand-drawn rail; the stations sit on the route line below. Stations and
-   the train share --at, from 0 (the depot) to 1 (the last station). The train is --tw wide and its front
-   is --front from its left edge, so its front stops right above the station it has reached. */
-.py-route-wrap { --th: 92px; --tw: calc(var(--th) * 1.786); --front: calc(var(--tw) * 0.96); position: relative; container-type: inline-size; height: calc(var(--th) + 22px + 2.5rem); }   /* station names grow with larger text */
+/* The route: one drawing — Pengu at the cab of his train, on a hand-drawn rail; the stations sit on the
+   same rail, below. Stations and the train share --at, from 0 (the depot) to 1 (the last station). The
+   train is --tw wide and its front is --front from its left edge, so its front stops right above the
+   station it has reached. Pengu's body is 93% of --th, so the shirt shows wherever --th is 129px or more. */
+.py-route-wrap { --th: 150px; --tw: calc(var(--th) * 2.022); --front: calc(var(--tw) * 0.817); position: relative; container-type: inline-size; height: calc(var(--th) + 32px); }   /* station names grow with larger text */
 /* The train is as big as its route allows: biggest at the depot with no stops yet, and no bigger than
-   before behind four stops or with the second car, where the stations need the room. */
-:where(.py-route-wrap).is-n4 { --th: 72px; }
-:where(.py-route-wrap).is-empty { --th: 104px; }
-.py-route-wrap.has-car2 { --th: 62px; --tw: calc(var(--th) * 2.452); --front: calc(var(--tw) * 0.9709); }
-/* No plan yet: only the depot sits on the route line, so the empty row for station names goes. */
-.py-route-wrap.is-empty { height: calc(var(--th) + 38px); }
-.py-rail { position: absolute; left: 0; right: 0; top: calc(var(--th) * 0.9 - 3px); width: 100%; height: 8px; overflow: visible; }
-.py-rail path { fill: none; stroke: rgba(43, 38, 40, 0.4); stroke-width: 1.6; stroke-linecap: round; vector-effect: non-scaling-stroke; }
-.py-route { position: absolute; left: 0; right: 0; top: calc(var(--th) + 8px); height: calc(14px + 2.5rem); margin: 0; }
-.py-route-line { position: absolute; left: 0; right: 0; top: calc(var(--th) + 23px); width: 100%; height: 6px; overflow: visible; }
-.py-route-line path { fill: none; stroke: rgba(43, 38, 40, 0.3); stroke-width: 2.4; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+   before behind four stops or with the second car, where the stations need the room. Four stops bleed
+   into the stage's padding, so their labels still fit. */
+:where(.py-route-wrap).is-n4 { --th: 145px; margin: 0 -14px; }
+:where(.py-route-wrap).is-empty { --th: 160px; }
+.py-route-wrap.has-car2 { --th: 145px; --tw: calc(var(--th) * 2.337); --front: calc(var(--tw) * 0.842); }
+/* No plan yet: only the depot sits on the rail, so the empty row for station names goes. */
+.py-route-wrap.is-empty { height: calc(var(--th) + 10px); }
+/* The rail the train rides on, and the part already travelled, in Pengu's pink, clipped from the depot
+   to the train's nose (the clip uses --at, set on the wrap by route.js). */
+.py-rail { position: absolute; left: 0; right: 0; top: calc(var(--th) * 0.94 - 4px); width: 100%; height: 8px; overflow: visible; }
+.py-rail path { fill: none; stroke: rgba(43, 38, 40, 0.45); stroke-width: 2.4; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.py-rail-done { position: absolute; left: 0; right: 0; top: calc(var(--th) * 0.94 - 4px); width: 100%; height: 8px; overflow: visible; clip-path: inset(0 calc(100% - (var(--front) + var(--at, 0) * (100% - var(--front) - 18px))) 0 var(--front)); }
+.py-rail-done path { fill: none; stroke: var(--pengu-shade); stroke-width: 2.4; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.py-route { position: absolute; left: 0; right: 0; top: calc(var(--th) * 0.94 - 17px); height: calc(37px + 2.5rem); margin: 0; }
 .py-station, .py-depot { position: absolute; left: calc(var(--front) + var(--at, 0) * (100% - var(--front) - 18px)); transform: translateX(-50%); }
-.py-depot { top: 11px; width: 14px; height: 14px; }
-.py-depot path { fill: rgba(43, 38, 40, 0.34); }
+.py-depot { top: 0; width: 34px; height: 34px; }
+.py-depot-art { width: 34px; height: 34px; overflow: visible; }
+.py-depot-ring { fill: var(--card); stroke: var(--line-strong); stroke-width: 2.4; stroke-linejoin: round; }
+.py-depot-dot { fill: var(--coral); }
 .py-station { top: 0; display: grid; justify-items: center; gap: 3px; width: max-content; }   /* its own width: the last stop, 18px from the edge, must not squeeze its ring */
 .py-ring { width: 34px; height: 34px; overflow: visible; }
 .py-ring-line { fill: var(--card); stroke: var(--line-strong); stroke-width: 2.4; stroke-linejoin: round; }
@@ -316,8 +322,15 @@ html.is-splash .py-splash { display: grid; }
 .py-station.is-done .py-ring-line { stroke: var(--ink); stroke-width: 2.6; }
 .py-station.is-done .py-ring-fill, .py-station.is-done .py-ring-check { opacity: 1; }
 .py-station.is-done.is-arriving .py-ring-fill, .py-station.is-done.is-arriving .py-ring-check { opacity: 0; }
+/* Stops the train has passed hide under it; the one it is arriving at stays visible until it fills. */
+.py-station.is-done:not(.is-arriving) .py-ring,
+.py-station.is-done:not(.is-arriving) .py-stop-day,
+.py-station.is-done:not(.is-arriving) .py-stamp { visibility: hidden; }
 .py-station.is-today .py-ring-line { fill: var(--coral-tint); stroke: var(--on-stage); stroke-width: 3; }
 .py-station.is-today .py-ring { filter: drop-shadow(0 0 5px rgba(255, 107, 74, 0.5)); }
+/* The next stop is coral, so the destination reads before the train moves. */
+.py-station.is-next .py-ring-line { fill: var(--coral-tint); stroke: var(--coral); stroke-width: 3; }
+.py-station.is-next .py-ring { filter: drop-shadow(0 0 5px rgba(255, 107, 74, 0.5)); }
 .py-station.is-missed .py-ring-line { stroke-dasharray: 3.2 3.4; }
 .py-stop-day { font-size: 0.8125rem; font-weight: 600; line-height: 1.2; color: var(--on-stage-2); white-space: nowrap; }
 .py-station.is-today .py-stop-day { color: var(--on-stage); }
@@ -334,6 +347,8 @@ html.is-splash .py-splash { display: grid; }
 @container (min-width: 13.5em) and (max-width: 18em) { .py-station.is-today .py-stop-long { display: inline; } .py-station.is-today .py-stop-short { display: none; } }
 /* Four stops behind the longer two-car train leave the least room: with enlarged text "Today" shortens too. */
 @container (max-width: 16em) { .py-route-wrap.has-car2.is-n4 .py-station.is-today .py-stop-long { display: none; } .py-route-wrap.has-car2.is-n4 .py-station.is-today .py-stop-short { display: inline; } }
+/* With enlarged text the station names run taller, so the route needs more room below the rail. */
+@container (max-width: 15em) { .py-route-wrap { height: calc(var(--th) + 54px); } .py-route-wrap.is-empty { height: calc(var(--th) + 10px); } }
 /* A comeback stamp sits on the ring where the player came back. */
 .py-stamp { position: absolute; top: -7px; right: -10px; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--sun); color: var(--ink); box-shadow: 0 0 0 2px var(--stage); }
 .py-stamp .icon { width: 14px; height: 14px; stroke-width: 2.2; }
@@ -341,23 +356,24 @@ html.is-splash .py-splash { display: grid; }
 @keyframes py-stamp-in { 0% { transform: scale(2.2) rotate(-28deg); opacity: 0; } 60% { transform: scale(0.9) rotate(6deg); opacity: 1; } 100% { transform: none; opacity: 1; } }
 .py-train { position: absolute; top: 0; left: calc(var(--at, 0) * (100% - var(--front) - 18px)); width: var(--tw); height: var(--th); will-change: transform; }
 .py-train-svg { width: 100%; height: 100%; overflow: visible; }
+.py-hero-art { width: 100%; height: 100%; overflow: visible; }
 /* Tapping the route opens the week: a quiet button laid over the stations. */
-.py-route-open { position: absolute; left: 0; right: 0; top: calc(var(--th) + 2px); height: calc(20px + 2.5rem); border: 0; border-radius: 16px; background: transparent; }
+.py-route-open { position: absolute; left: 0; right: 0; top: calc(var(--th) * 0.94 - 17px); height: calc(37px + 2.5rem); border: 0; border-radius: 16px; background: transparent; }
 @media (max-width: 399px) {
   .py-route-wrap.has-car2 .py-ring { width: 28px; height: 28px; }
   .py-route-wrap.has-car2 .py-station { top: 3px; }
 }
 @media (max-width: 359px) {
-  .py-route-wrap { --th: 54px; }
-  .py-route-wrap.has-car2 { --th: 48px; }
+  .py-route-wrap { --th: 110px; }
+  .py-route-wrap.has-car2 { --th: 100px; }
   .py-ring { width: 30px; height: 30px; }
   .py-station { top: 2px; }
 }
 @media (min-width: 400px) {
-  .py-route-wrap { --th: 100px; }
-  :where(.py-route-wrap).is-n4 { --th: 84px; }
-  :where(.py-route-wrap).is-empty { --th: 116px; }
-  .py-route-wrap.has-car2 { --th: 72px; }
+  .py-route-wrap { --th: 150px; }
+  :where(.py-route-wrap).is-n4 { --th: 145px; }
+  :where(.py-route-wrap).is-empty { --th: 160px; }
+  .py-route-wrap.has-car2 { --th: 145px; }
 }
 .py-count { font-size: 1.375rem; line-height: 1.75rem; font-weight: 600; color: var(--on-stage); }
 .py-count:focus:not(:focus-visible) { outline: none; }
@@ -387,7 +403,7 @@ html.is-splash .py-splash { display: grid; }
    a small phone (375 × 667) without scrolling. Begin keeps its full 64px. */
 .py-stage.is-full { gap: 6px; padding-bottom: 8px; }
 .py-stage.is-full .py-days-btn { margin: -8px 0 -6px; }
-.py-stage.is-full .py-streak-chip { margin-bottom: -6px; }
+.py-stage.is-full .py-streak-chip { margin-bottom: -10px; }   /* the sticker sits on the picture's top edge */
 .py-stage.is-full .py-begin-btn { margin-top: 0; }
 /* No plan yet, after a streak week (where "Review last week's plan" waits): a little closer, to fit a small phone. */
 .py-streak-chip + .py-route-wrap.is-empty { margin-top: -6px; }
@@ -419,19 +435,25 @@ html.is-splash .py-splash { display: grid; }
 .py-window-btn .icon { width: 18px; height: 18px; flex: none; color: var(--coral-on-stage); }
 /* Short phones keep the same controls and readable type; only empty space and train height tighten. */
 @media (max-height: 720px) and (max-width: 430px) {
-  .py-today { gap: 8px; }
-  .py-stage { gap: 8px; padding-top: 10px; }
-  .py-stage.is-full { gap: 4px; }
+  .py-today { gap: 4px; }
+  .py-stage { gap: 8px; padding-top: 8px; }
+  .py-stage.is-full { gap: 2px; }
   .py-stage.is-full .py-onward { padding-top: 0; gap: 0; }
-  .py-route-wrap { --th: 76px; }
-  :where(.py-route-wrap).is-n4 { --th: 56px; }
-  .py-route-wrap.has-car2 { --th: 48px; }
-  .py-stage.is-full .py-route-wrap { --th: 64px; }
-  .py-stage.is-full .py-route-wrap.is-n4 { --th: 56px; }
-  .py-stage.is-full .py-route-wrap.has-car2 { --th: 48px; }
-  .py-stage.is-first .py-route-wrap { --th: 56px; }   /* room for the full first-screen heading and goal */
-  .py-first-goal-pic { width: 50px; height: 50px; }
-  .py-first-goal-pic svg { width: 48px; margin-top: 8px; }
+  .py-route-wrap { --th: 132px; }
+  :where(.py-route-wrap).is-n4 { --th: 132px; }
+  .py-route-wrap.has-car2 { --th: 132px; }
+  .py-stage.is-full .py-route-wrap { --th: 132px; }
+  .py-stage.is-full .py-route-wrap.is-n4 { --th: 132px; }
+  .py-stage.is-full .py-route-wrap.has-car2 { --th: 132px; }
+  .py-stage.is-first .py-route-wrap { --th: 132px; }   /* the first visit is the shirt's first showing */
+  /* The picture bleeds into the card's top padding, so the hero costs no empty space. */
+  .py-stage > .py-route-wrap:first-child { margin-top: -8px; }
+  .py-stage.is-first { gap: 4px; padding-bottom: 8px; }
+  .py-stage.is-first .py-how { gap: 2px; margin-top: 4px; }
+  .py-stage.is-first .py-first-goal { margin-top: 4px; }
+  .py-stage.is-first .py-begin-btn { min-height: 56px; }   /* the densest screen; the planned weeks keep 64px */
+  .py-first-goal-pic { width: 40px; height: 40px; }
+  .py-first-goal-pic svg { width: 38px; margin-top: 6px; }
 }
 @media (max-width: 359px) {
   :root { --gutter: 12px; }
@@ -439,9 +461,9 @@ html.is-splash .py-splash { display: grid; }
   .py-stage { padding: 8px 10px; gap: 6px; }
   .py-stage.is-first { gap: 6px; }
   .py-stage.is-full { gap: 2px; }
-  .py-route-wrap, .py-stage.is-full .py-route-wrap, .py-stage.is-full .py-route-wrap.is-n4 { --th: 44px; }
-  .py-stage.is-first .py-route-wrap { --th: 40px; }
-  .py-route-wrap.has-car2, .py-stage.is-full .py-route-wrap.has-car2 { --th: 42px; }
+  .py-route-wrap, .py-stage.is-full .py-route-wrap, .py-stage.is-full .py-route-wrap.is-n4 { --th: 110px; }
+  .py-stage.is-first .py-route-wrap { --th: 100px; }
+  .py-route-wrap.has-car2, .py-stage.is-full .py-route-wrap.has-car2 { --th: 100px; }
   .py-first-goal-pic svg { margin-top: 6px; }
   .py-first-goal { gap: 8px; padding-right: 8px; }
   .py-first-goal-pic { width: 36px; height: 40px; }
@@ -714,6 +736,7 @@ section.py-next.is-ready { box-shadow: inset 0 0 0 2px var(--coral-strong), var(
 /* The local-data note, read first in Your data, with Save a backup and Restore directly under it. */
 .py-handoff { font-weight: 600; color: var(--ink); }
 .py-data { display: grid; gap: 10px; padding: var(--s4); border-radius: var(--r-card); background: var(--card); box-shadow: var(--shadow); }
+#py-reset { padding-left: 0; }   /* a ghost button: its text, not its box, is the card's left edge */
 .py-data-actions { display: flex; flex-wrap: wrap; gap: var(--s2); }
 .py-backup-when { margin-top: -2px; }
 /* After an unlock with no backup yet: one tap to keep Pengu's progress safe. */
