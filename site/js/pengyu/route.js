@@ -172,9 +172,10 @@ function stationNode(s, i, count, arriving, next = false) {
 
 function routeBlock(r, look, arriving, ahead) {
   // One line, not two: the train rides the rail, and the stations sit on it. The part already travelled
-  // is pink (the done rail, clipped from the depot to the train's nose); the part ahead stays grey.
-  // The depot is a start station: a ring with a dot, at the train's nose before any workout. Stops the
-  // train has passed hide under it (pengu.css); the next stop is coral.
+  // is pink in an ink edge (the done rail, clipped from the depot to the train's nose); the part ahead
+  // stays grey. The depot is a start station: a ring with a dot, at the train's nose before any workout.
+  // The rail and the stations are drawn over the train (pengu.css), so the stops it has passed stay in
+  // view, filled; the next stop is the bigger ring in a thick ink line.
   const at = r ? r.trainAt / r.stations.length : 0;
   const next = S.nextStop();
   const nextDay = ahead ? (r && r.stations[0] ? r.stations[0].day : null) : (next ? next.day : null);
@@ -182,7 +183,7 @@ function routeBlock(r, look, arriving, ahead) {
   // is-n4: four stops sit closest together, so their weekday labels shorten sooner (pengu.css).
   const wrap = h('div', { class: `py-route-wrap${look.car ? ' has-car2' : ''}${r ? (r.stations.length > 3 ? ' is-n4' : '') : ' is-empty'}` },
     lineArt('py-rail', '0 0 1000 8', `<path d="${rail}"/>`, true),
-    lineArt('py-rail-done', '0 0 1000 8', `<path d="${rail}"/>`, true),
+    lineArt('py-rail-done', '0 0 1000 8', `<path class="py-rail-edge" d="${rail}"/><path class="py-rail-fill" d="${rail}"/>`, true),
     h('ol', { class: 'py-route', 'aria-label': !r ? 'No workouts planned yet' : ahead ? 'Workouts next week' : 'Workouts this week' },
       h('li', { class: 'py-depot', 'aria-hidden': 'true' }, lineArt('py-depot-art', '0 0 40 40', `
         <path class="py-depot-ring" d="${ring(20, 20, 15, { seed: 3 })}"/>
@@ -236,7 +237,7 @@ function arrive(view, expected = pending) {
   const r = S.route();
   const st = view.querySelector('.py-station.is-arriving');
   if (st) {
-    fillStation(st);   // the ring fills and the check draws, seen for a beat, then the stop hides under the train
+    fillStation(st);   // the ring fills and the check draws; the stop stays in view, filled, in front of the train
     setTimeout(() => st.classList.remove('is-arriving'), 1200);
   }
   if (r) {
@@ -607,7 +608,11 @@ export function renderToday(root, rerender, { onShop = () => {}, onPlan = () => 
   const captionP = b.caption ? h('p', { class: 'py-caption' }, b.caption) : null;
   // With no plan the Begin sits right under the picture, and the steps and goal follow it; with a plan
   // the order stays as it was, so the Log button never moves.
-  const streakChip = streak >= 1 ? h('p', { class: 'py-streak-chip' }, 'Week streak ', h('strong', {}, String(streak))) : null;
+  // The streak sticker sits on the picture's top edge, on the side away from Pengu: right while he rides the
+  // first part of the week, left once he is past 60% of it. That clears his hat at the start and the end of
+  // the week; mid-week, on narrow screens or with large text, the sticker and the hat can still touch.
+  const late = r && r.trainAt / r.stations.length > 0.6;
+  const streakChip = streak >= 1 ? h('p', { class: `py-streak-chip${late ? ' is-left' : ''}` }, 'Week streak ', h('strong', {}, String(streak))) : null;
   const route = routeBlock(r, look, before && pending.arriving ? S.today() : '', ahead);
   const onwardDiv = r && ahead ? h('div', { class: 'py-onward' }, goalRow(), windowButton()) : r && S.logPreview().kind !== 'planned' ? onward() : null;
   const stageKids = r
@@ -632,7 +637,7 @@ export function renderToday(root, rerender, { onShop = () => {}, onPlan = () => 
     train.style.setProperty('--at', String(lastAt));
     const fromLeft = train.offsetLeft;
     train.style.setProperty('--at', String(at));
-    rollTrain(train, fromLeft - toLeft, { wheelPx: 9.5 * (train.offsetHeight / 178), onArrive: () => setTimeout(() => arrive(view, arrival), 0) });
+    rollTrain(train, fromLeft - toLeft, { wheelPx: 10 * (train.offsetHeight / 190), onArrive: () => setTimeout(() => arrive(view, arrival), 0) });
   } else if (pending) {
     setTimeout(() => arrive(view, arrival), 0);
   }

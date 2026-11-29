@@ -2,8 +2,9 @@
 // is the founder's hand trace in Illustrator), dark feather spikes swept across the head, two matching
 // filled-dot eyes (the founder's Nov 27 decision: the eyes match, both about 11 across), a small coral
 // beak with a smile under it, two flippers that are not mirror images, two small feet and, where Pengu
-// is shown 120px tall or more, a white shirt with "Gym Lover" in blue on it, and two dumbbells. Flat
-// fills and ink outlines only on Pengu; gradients stay on the train's paint.
+// is shown 120px tall or more, a white shirt with "Gym Lover" in blue on it, and two dumbbells. Pengu is
+// flat fills and ink outlines only. So is the Today hero's compact engine, drawn in Pengu's own line; the
+// big train on the Pengu tab and in the shop keeps the gradients on its paint.
 // Every part is its own <g>, so motion.js can hop, cheer and follow with it. The art is decorative: screen
 // readers skip it, and the text around it says what is shown.
 
@@ -164,7 +165,14 @@ const SCARF_WIND = `
     <path d="M30 92C18 86 6 94-14 82L-10 99C4 106 18 101 31 102Z" fill="#FF6B4A"/>
     <path d="M14 89.6L11.8 100.4M0 88.6L-2 99.6" stroke="#E5532F" stroke-width="2" stroke-linecap="round"/>
   </g>`;
-const scarf = (pose) => `<g class="py-scarf"><g transform="${ON_NECK}">${pose === 'cab' || pose === 'ride' ? SCARF_WIND : SCARF_TAIL}${SCARF_BAND}<ellipse cx="${pose === 'cab' || pose === 'ride' ? 78.5 : 92}" cy="97.5" rx="6" ry="5" fill="#F25A3A"/></g></g>`;
+// Riding in the Today hero's open cab, a shorter tail: it streams back only as far as Pengu's left flipper,
+// so it stays on the card at the route's left edge.
+const SCARF_RIDE = `
+  <g class="py-scarf-tail is-wind">
+    <path d="M30 92C22 88 14 93 4 86L6 100C14 104 22 101 31 102Z" fill="#FF6B4A"/>
+    <path d="M15.4 90.2L13.6 100.8" stroke="#E5532F" stroke-width="2" stroke-linecap="round"/>
+  </g>`;
+const scarf = (pose) => `<g class="py-scarf"><g transform="${ON_NECK}">${pose === 'ride' ? SCARF_RIDE : pose === 'cab' ? SCARF_WIND : SCARF_TAIL}${SCARF_BAND}<ellipse cx="${pose === 'cab' || pose === 'ride' ? 78.5 : 92}" cy="97.5" rx="6" ry="5" fill="#F25A3A"/></g></g>`;
 
 // Hats, drawn in their own small space (the reward face uses them too, at its own size).
 const HATS = {
@@ -201,8 +209,8 @@ const HATS = {
 };
 
 // Pengu wearing `look` (from state.look()), as markup in its own space.
-// pose: "stand", "cab", "bust" or "ride" (the Today hero: standing at the cab, feet on the ground,
-// scarf streaming, right flipper waving, shirt on). base: sit in the lamp base (stand only).
+// pose: "stand", "cab", "bust" or "ride" (the Today hero: riding in the open cab of his engine, feet out
+// of sight in the cab, scarf streaming, right flipper waving, shirt on). base: sit in the lamp base (stand only).
 // mood: "open" (the drawing), "happy" (flippers up, happy eyes, a bigger smile) or "rest" (eyes closed,
 // flippers tucked, a small z). Happy and rest are derived from the drawing; nothing in the app asks for
 // rest yet.
@@ -219,7 +227,7 @@ function penguMarkup(look, { pose = 'stand', base = false, mood = 'open' } = {})
     ${lamp ? `<circle class="py-halo" cx="100" cy="138.8" r="122.3" fill="url(#${id}-halo)"/><ellipse cx="100" cy="208.3" rx="82.6" ry="18.2" fill="#5E3414"/>` : ''}
     <g class="py-pengu">
       ${look.backpack ? backpack() : ''}
-      ${pose === 'stand' && !base || pose === 'ride' ? FEET : ''}
+      ${pose === 'stand' && !base ? FEET : ''}
       <g class="py-body"><path d="${BODY}" fill="${PINK}"/></g>
       <g class="py-tuft" clip-path="url(#${id}-body)"><g fill="${PEN}" fill-opacity=".55">${TUFT}</g><path d="${TUFT_LINES}" fill="none" ${LINE} stroke-width="1.5"/></g>
       <path class="py-outline" d="${BODY}" fill="none" ${LINE} stroke-width="3.6"/>
@@ -367,7 +375,7 @@ const extraCar = (id) => `
   </g>`;
 
 // rider: Pengu in the cab window. night: the headlamp glows a little brighter (after 7pm).
-function trainMarkup(look, { rider = true, night = false, hero = false } = {}) {
+function trainMarkup(look, { rider = true, night = false } = {}) {
   const id = `tr${++uid}`;
   const p = PAINT_COLORS[look.paint] || NAVY;
   const acc = look.paint === 'coral' ? '#D9472C' : '#FF6B4A';   // coral trim; warm red on the coral engine
@@ -404,7 +412,7 @@ function trainMarkup(look, { rider = true, night = false, hero = false } = {}) {
     <path d="M250 106L288.4 140H250.4Z" fill="${acc}" stroke="${INK}" stroke-opacity=".75" stroke-width="2.3" stroke-linejoin="round"/>
     <path d="M256 112.4V139.6M264 119.2V139.6M272 126.4V139.6M280 133V139.6" stroke="${p.rim}" stroke-width="2.2" stroke-linecap="round"/>
     <path d="${softRect(12, 4, 92, 102, 7, { seed: 8, amp: 0.7 })}" fill="url(#${id}-cab)" ${o}/>
-    ${hero ? '' : `<path d="${softRect(22, 12, 72, 70, 10, { seed: 9, amp: 0.6 })}" fill="${night ? '#0F131C' : '#A8D8EA'}" ${o}/>`}
+    <path d="${softRect(22, 12, 72, 70, 10, { seed: 9, amp: 0.6 })}" fill="${night ? '#0F131C' : '#A8D8EA'}" ${o}/>
     ${rider ? `<g class="py-rider"><g transform="translate(21.7 19.7) scale(0.363)">${penguMarkup(look, { pose: 'cab' })}</g></g>` : ''}
     <path d="${softRect(12, 80, 92, 26, 5, { seed: 10, amp: 0.5 })}" fill="${p.lo}" ${o}/>
     <path d="${softRect(21, 86, 74, 14, 3, { seed: 11, amp: 0.5 })}" fill="${acc}"/>
@@ -414,25 +422,77 @@ function trainMarkup(look, { rider = true, night = false, hero = false } = {}) {
     <path class="py-rod" d="M118 124L202 124" stroke="#AEB8CC" stroke-width="3" stroke-linecap="round" opacity=".9"/>`;
 }
 
-// Width ÷ height, and where the front (the cowcatcher's tip) sits across the width: the route stops the
-// train with its front at the last filled station. These are the Today hero's numbers (Pengu + train in
-// one 360×178 picture, 416 wide with the extra car).
-export const TRAIN_SHAPE = { plain: { ratio: 360 / 178, front: 294.2 / 360 }, car: { ratio: 416 / 178, front: 350.2 / 416 } };
-
 export function trainFigure(look, { cls = '', rider = true, night = false } = {}) {
   const svg = svgEl(look.car ? '-112 -8 412 168' : '0 -8 300 168', `py-art py-train-art ${cls}`.trim());
   svg.innerHTML = trainMarkup(look, { rider, night });
   return svg;
 }
 
-// The Today hero: one drawing — Pengu, big and shirted, standing at the cab of his train on the route's
-// rail. The train's nose is the progress marker; the stations sit on the same rail, below. The picture is
-// cropped tight to its content (Pengu's head to the train's wheels), so Pengu's body is 93% of its height.
+// ---------- The Today hero: Pengu riding in the open cab of a compact engine ----------
+// The engine is drawn in Pengu's own 200 × 240 space, so Pengu rides at full size and the engine shares his
+// line: ink outlines at 3.6, the same rendered weight as his, and flat paint (no gradients, no shine). It is
+// only as long as Pengu is wide plus a short boiler, so the week gets the rail. Pengu is drawn first; the
+// cab wall covers his lower body (the shirt's hem tucks in under "Lover") and the wheels stand on the rail
+// at y 232. Paint, decal, headlamp and the extra car are the same upgrades as on the big train.
+const HERO_LINE = `${LINE} stroke-width="3.6"`;
+const heroWheel = (cx, cy, r, rim) => `
+  <g class="py-wheel">
+    <circle cx="${cx}" cy="${cy}" r="${r}" fill="#232C40" ${HERO_LINE}/>
+    <g class="py-spokes"><path d="M${cx} ${cy - r + 3.6}V${cy + r - 3.6}M${cx - r + 3.6} ${cy}H${cx + r - 3.6}" stroke="#D9472C" stroke-width="2.4" stroke-linecap="round"/></g>
+    <circle cx="${cx}" cy="${cy}" r="${r > 8 ? 2.8 : 2.2}" fill="${rim}"/>
+  </g>`;
+// The extra car: a short navy wagon close-coupled behind the cab (its front tucks behind the cab wall),
+// carrying the wooden crate stamped with a fish.
+const heroCar = () => `
+  <g class="py-car">
+    <path d="${softRect(-22, 170, 21, 19, 2, { seed: 31, amp: 0.4 })}" fill="#B8763A" ${HERO_LINE}/>
+    <path d="M-19.4 176.6H-3.6M-19.4 182.8H-3.6" stroke="#8A4E22" stroke-width="1.6" stroke-linecap="round"/>
+    <path d="M-16.6 179.7c2.4-2.9 6-2.9 8.6 0-2.6 2.9-6.2 2.9-8.6 0Zm8.6 0 3-2.1v4.2Z" fill="none" stroke="#5E3414" stroke-width="1.4" stroke-linejoin="round"/>
+    <rect x="-25" y="215" width="30" height="12" rx="3" fill="#161C2A"/>
+    <path d="${softRect(-26, 193, 34, 27, 5, { seed: 32, amp: 0.5 })}" fill="${NAVY.body}" ${HERO_LINE}/>
+    <path d="${softRect(-29, 188, 33, 8, 4, { seed: 33, amp: 0.4 })}" fill="${CORAL}" ${HERO_LINE}/>
+    ${heroWheel(-18, 225, 7, NAVY.rim)}${heroWheel(-2, 225, 7, NAVY.rim)}
+  </g>`;
+function heroTrain(look, { night = false } = {}) {
+  const p = PAINT_COLORS[look.paint] || NAVY;
+  const acc = look.paint === 'coral' ? '#D9472C' : CORAL;   // coral trim; warm red on the coral engine
+  const lens = look.headlamp
+    ? `<g class="py-lamp"><path class="py-lamp-cone" d="M206 190L230 181V199Z" fill="#FFE08A" opacity="${night ? 0.42 : 0.26}"/>
+       <circle cx="204" cy="190" r="9" fill="#FFE08A" opacity="${night ? 0.32 : 0.2}"/><circle cx="204" cy="190" r="3.4" fill="#FFE08A"/></g>`
+    : `<circle cx="204" cy="190" r="2.8" fill="#8A97B0"/>`;
+  return `
+    <g class="py-steam" fill="#EDE8EE"><circle class="py-puff" cx="196" cy="154" r="4.6"/><circle class="py-puff" cx="203" cy="147" r="3.6"/><circle class="py-puff" cx="208" cy="141" r="2.6"/></g>
+    ${look.car ? heroCar() : ''}
+    <path d="${softRect(6, 192, 172, 34, 7, { seed: 8, amp: 0.6 })}" fill="${p.cab}" ${HERO_LINE}/>
+    <path d="${softRect(18, 201, 148, 15, 5, { seed: 10, amp: 0.4 })}" fill="${p.lo}"/>
+    ${look.decal && DECALS[look.decal] ? `<g transform="translate(92 208.5) scale(0.8) translate(-152 -86)">${DECALS[look.decal]}</g>` : ''}
+    <path d="${softRect(2, 186, 180, 9, 4.5, { seed: 12, amp: 0.4 })}" fill="${acc}" ${HERO_LINE}/>
+    <path d="${softRect(170, 198, 26, 26, 9, { seed: 3, amp: 0.5 })}" fill="${p.body}" ${HERO_LINE}/>
+    <path d="M182.6 199.6V222.4" stroke="#E9A825" stroke-width="2.4" stroke-linecap="round"/>
+    <path d="${softRect(190, 195, 11, 31, 4, { seed: 4, amp: 0.4 })}" fill="${p.lo}" ${HERO_LINE}/>
+    <path d="${softRect(180, 177, 12, 22, 2, { seed: 5, amp: 0.3 })}" fill="${p.body}" ${HERO_LINE}/>
+    <path d="M174.6 167.4H197.4L193 178.2H179Z" fill="${p.hi}" ${HERO_LINE}/>
+    <path d="${softRect(172.5, 162, 27, 7, 3.5, { seed: 6, amp: 0.3 })}" fill="${acc}" ${HERO_LINE}/>
+    <path d="${softRect(195, 185, 10, 10, 3, { seed: 21, amp: 0.3 })}" fill="${p.hi}" ${HERO_LINE}/>
+    ${lens}
+    <rect x="10" y="218" width="196" height="13" rx="3" fill="#161C2A"/>
+    <path d="M199 210L216.5 230.6H199Z" fill="${acc}" ${HERO_LINE}/>
+    <path d="M203.4 216.2V229.2M207.6 221.2V229.2M211.8 226.2V229.2" stroke="${p.rim}" stroke-width="1.8" stroke-linecap="round"/>
+    ${heroWheel(38, 222, 10, p.rim)}${heroWheel(90, 222, 10, p.rim)}${heroWheel(142, 222, 10, p.rim)}${heroWheel(184, 225, 7, p.rim)}
+    <path class="py-rod" d="M38 222H142" stroke="#AEB8CC" stroke-width="3" stroke-linecap="round" opacity=".9"/>`;
+}
+
+// Width ÷ height, and where the front (the cowcatcher's tip) sits across the width: the route stops the
+// train with its front at the last filled station. These are the Today hero's numbers (one 220 × 190
+// picture, 252 wide with the extra car); pengu.css carries the same ratios.
+export const TRAIN_SHAPE = { plain: { ratio: 220 / 190, front: 216.5 / 220 }, car: { ratio: 252 / 190, front: 248.5 / 252 } };
+
+// The Today hero: one drawing — Pengu, big and shirted, riding in the open cab of his engine on the
+// route's rail. The engine's nose is the progress marker; the stations sit on the same rail. The picture
+// is cropped tight (Pengu's head to the rail), so Pengu's body is 97% of its height.
 export function heroFigure(look, { night = false } = {}) {
-  const svg = svgEl(look.car ? '-56 16 416 178' : '0 16 360 178', 'py-art py-hero-art');
-  svg.innerHTML = `
-    <g transform="translate(150 113) scale(0.5)">${trainMarkup(look, { rider: false, night, hero: true })}</g>
-    <g transform="translate(8 -21) scale(0.9)">${penguMarkup(look, { pose: 'ride' })}</g>`;
+  const svg = svgEl(look.car ? '-32 44 252 190' : '0 44 220 190', 'py-art py-hero-art');
+  svg.innerHTML = `${penguMarkup(look, { pose: 'ride' })}${heroTrain(look, { night })}`;
   return fitGym(svg);
 }
 
