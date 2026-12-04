@@ -1,11 +1,12 @@
-// Pengu and the train. Pengu is the founder's own "Gym Lover" drawing: one round pink body (the outline
-// is the founder's hand trace in Illustrator), soft feather spikes swept across the head, a compact face
-// (Dec 4 2026, variant D): two matching tall oval eyes with one white highlight each (the founder's Nov 27
-// decision still holds: the eyes match), a soft rose blush under each, a rounder coral beak with a smile
-// under it, two flippers that are not mirror images, two small feet and, where Pengu
-// is shown 120px tall or more, a white shirt with "Gym Lover" in blue on it, and two dumbbells. Pengu is
-// flat fills and ink outlines only. So is the Today hero's compact engine, drawn in Pengu's own line; the
-// big train on the Pengu tab and in the shop keeps the gradients on its paint.
+// Pengu and the train. Pengu is the founder's own "Gym Lover" drawing: one round body (the founder's hand
+// trace in Illustrator, under a smoothed outline), two-tone like a real penguin (Dec 4 2026): Pengu pink
+// outside (head top, back, sides, flippers) and white inside (the face front and a belly oval), with a
+// smooth head (no tuft) and a compact face (variant D): two matching tall oval eyes with one white
+// highlight each (the founder's Nov 27 decision still holds: the eyes match), a soft rose blush under each,
+// a big open coral beak that is the smile, two flippers that are not mirror images, two small triangle
+// feet and, where Pengu is shown 120px tall or more, a white shirt with "Gym Lover" in blue on it, and two
+// dumbbells. Pengu is flat fills and ink outlines only. So is the Today hero's compact engine, drawn in
+// Pengu's own line; the big train on the Pengu tab and in the shop keeps the gradients on its paint.
 // Every part is its own <g>, so motion.js can hop, cheer and follow with it. The art is decorative: screen
 // readers skip it, and the text around it says what is shown.
 
@@ -27,31 +28,19 @@ const r1 = (v) => Math.round(v * 10) / 10;
 // built on), fitted to y 47 to 232. Only one tracing slip is gone: a 2-unit back-and-forth at the lower
 // left. Head and body are one shape.
 const BODY = 'M177.2 77.5C186.6 85.8 188.5 98.7 189.8 110.5C191 121 192.1 131.4 193.4 141.9C194.3 149.9 195.2 158.1 192.8 165.7C190.9 171.5 187.3 176.5 183.6 181.5C173.7 194.9 163.2 208.7 147.5 217.3C139.1 221.8 129.7 224.7 120.4 227.5C114.6 229.3 108.4 231.1 102.5 229.9C99.4 229.9 98 228.9 95.1 228.9C91.8 229.2 88.3 229 85.3 229.8C81.3 230.9 78.1 232 73.8 231.5C71.7 231.2 68.7 230.7 66.9 229.4C65.2 228 65.2 227.1 62.7 226.3C57.2 224.5 52 222.7 47 220.5C42.5 218.6 38 215 33.3 213.6C29 212.2 25.3 209.2 23.5 205.4C12.8 194.2 9.4 179.2 12 164.7C6.1 135.2 12.3 103.4 28.8 76.6C41.4 55.5 72.2 49.7 97.3 47.4C113.1 46 129.3 48 144.2 53.6C157.7 58.7 166.5 67.9 177.2 77.5Z';
+// The outline (Dec 4 2026): the same trace smoothed, so the bolder 5.4 line reads clean: blurred 2.2 units
+// along its length and redrawn as 48 even curves. It is never more than 1 unit off the trace, well inside
+// half the line's width, so the pink body keeps the trace exactly and its edge always sits under the ink.
+const OUTLINE = 'M177.2 77.5C179.9 80.6 182.6 83.9 184.5 87.5C186.3 91.1 187.3 95.3 188.2 99.3C189.1 103.3 189.4 107.5 189.9 111.6C190.5 115.7 190.8 119.9 191.3 124C191.8 128.1 192.3 132.2 192.7 136.3C193.2 140.5 193.9 144.6 194.1 148.7C194.2 152.8 194.5 157.1 193.8 161.1C193 165.1 191.4 169.1 189.5 172.7C187.7 176.3 184.9 179.6 182.5 183C180.1 186.3 177.6 189.6 174.9 192.8C172.3 196 169.7 199.2 166.8 202.2C163.9 205.1 160.8 208 157.6 210.6C154.3 213.1 150.8 215.4 147.2 217.4C143.6 219.4 139.7 221 135.9 222.4C132 223.9 128 225.2 124.1 226.4C120.1 227.6 116.1 229.1 112.1 229.7C108 230.2 103.8 229.6 99.7 229.6C95.6 229.5 91.5 229.2 87.4 229.5C83.3 229.8 79.1 231.9 75.2 231.5C71.3 231.1 67.7 228.6 63.9 227.1C60.1 225.6 56.2 224.3 52.4 222.7C48.6 221.1 44.9 219.2 41.1 217.4C37.4 215.6 33.3 214.4 30 212C26.7 209.6 24 206.4 21.5 203.1C19 199.9 16.7 196.3 15 192.6C13.4 188.8 12.3 184.7 11.7 180.6C11.1 176.6 11.7 172.4 11.5 168.2C11.3 164.1 10.9 160.1 10.6 155.9C10.4 151.8 9.9 147.7 9.8 143.5C9.8 139.4 10 135.2 10.4 131.1C10.8 127 11.4 122.9 12.2 118.8C13 114.8 14 110.7 15.2 106.8C16.4 102.8 17.8 98.9 19.4 95C21 91.2 22.7 87.4 24.7 83.8C26.7 80.2 28.6 76.4 31.2 73.2C33.7 70 36.7 67 40 64.5C43.2 62 46.9 59.9 50.6 58.1C54.3 56.3 58.3 54.9 62.2 53.7C66.2 52.4 70.2 51.5 74.3 50.7C78.4 49.8 82.5 49.2 86.6 48.6C90.7 48 94.8 47.5 98.9 47.3C103.1 47 107.2 46.9 111.4 47.1C115.5 47.2 119.7 47.6 123.7 48.3C127.8 48.9 131.9 49.8 135.9 50.9C139.9 52 143.9 53.3 147.6 55.1C151.3 56.8 154.9 59 158.3 61.3C161.7 63.7 164.8 66.4 168 69.1C171.1 71.8 174.4 74.5 177.2 77.5Z';
 
-// The head tuft: soft feathers swept from the upper left, over the crown, down to just above the right eye,
-// as the pencil hatching runs. Each feather is its own leaf (narrow at the root, a curved point at the tip)
-// with pink showing between them, never one solid cap (which reads as a haircut); where two overlap they
-// layer darker, as feathers do. Soft, not scratches (Dec 4 2026): ink at 30% over the pink, each leaf 72%
-// of its drawn width, and no quill lines, so the eyes are the darkest thing on the head. They sit inside
-// the head outline.
-function feather([bx, by, tx, ty, w, bend = -0.07]) {
-  const dx = tx - bx; const dy = ty - by; const len = Math.hypot(dx, dy);
-  const nx = -dy / len; const ny = dx / len;
-  const at = (a, side) => {
-    const off = w * side + len * bend * Math.sin(Math.PI * a);
-    return [bx + dx * a + nx * off, by + dy * a + ny * off];
-  };
-  const p = ([x, y]) => `${r1(x)} ${r1(y)}`;
-  return `M${p(at(0, 0.12))}C${p(at(0.22, 0.62))} ${p(at(0.62, 0.48))} ${p(at(1, 0))}C${p(at(0.66, -0.4))} ${p(at(0.24, -0.52))} ${p(at(0, -0.12))}Q${p(at(-0.08, 0))} ${p(at(0, 0.12))}Z`;
-}
-const SOFT_W = 0.72;   // feathers at 72% of their drawn width
-const TUFT_INK = '.3';
-const softFeather = ([bx, by, tx, ty, w]) => feather([bx, by, tx, ty, w * SOFT_W]);
-// [root x, root y, tip x, tip y, drawn width]
-const FEATHERS = [[28.4, 101, 37.4, 78, 10], [37.5, 89, 50.1, 64.5, 12], [49.6, 80, 64.6, 56, 13], [64.3, 73, 80.5, 50.5, 13],
-  [79.2, 69, 97.4, 48, 13], [95.2, 67, 114.2, 48, 12.5], [111.2, 67.5, 130, 51, 12], [126.1, 70, 144.4, 57, 11],
-  [140.1, 75, 158.4, 65, 10]].map(softFeather);
-const TUFT = FEATHERS.map((d) => `<path d="${d}"/>`).join('');
+// Two-tone, like a real penguin (Dec 4 2026): Pengu pink outside, white inside. The white face front takes
+// in both eyes, the blush and the beak, with a soft dip of pink at the brow between the eyes. The belly is
+// an oval nested inside the body, pink all round it; the shirt sits on it with its own ink outline, so it
+// still reads as a shirt, and the belly shows below its hem and beside it. The two tones are fills only,
+// with no ink line between them, and the head top is smooth pink: the feather tuft is gone.
+const FACE_FRONT = 'M52 94C50.5 74 63 62.5 79 63.5C89.5 64.2 97.5 69 103.5 73.5C109.5 69 117.5 64.2 128 63.5C144 62.5 156.5 74 155 94C153.5 110 133 117.5 103.5 117.5C74 117.5 53.5 110 52 94Z';
+const BELLY = '<ellipse class="py-belly" cx="100.5" cy="174" rx="60" ry="45"/>';
+const inner = (id) => `<g class="py-inner" fill="${WHITE}" clip-path="url(#${id}-body)"><path class="py-face-front" d="${FACE_FRONT}"/>${BELLY}</g>`;
 
 // The face, pulled a little closer together and centred on the head (the head's middle at eye level is
 // x 103.5). Eyes match (the founder's Nov 27 decision): two identical tall ink ovals, 17.6 × 21.6, each
@@ -74,15 +63,14 @@ const BLUSH = '#F27FA8';
 const BLUSH_STEPS = [[9.5, 5, 0.26], [7.4, 3.9, 0.3], [5.2, 2.75, 0.36]];   // [rx, ry, opacity], outside in
 const cheek = (cx, cy, k = 1) => BLUSH_STEPS.map(([rx, ry, o]) => `<ellipse cx="${cx}" cy="${cy}" rx="${r1(rx * k)}" ry="${r1(ry * k)}" fill="${BLUSH}" fill-opacity="${o}"/>`).join('');
 const BLUSH_MARKUP = `<g class="py-blush">${cheek(EYE_AT[0] - 7, r1(EYE_Y + ERY + 3))}${cheek(EYE_AT[1] + 7, r1(EYE_Y + ERY + 3))}</g>`;
-// The beak: a soft, rounded downward-pointing shape, coral with an ink outline, about 19 × 12, with a short
-// smile line under it. Happy opens it into a bigger smile; resting drops the smile.
-const BEAK_D = 'M95.2 89.5Q103.5 86.6 111.8 89.5Q113.3 90.2 112.5 92.2Q110 97.8 105.7 99.9Q103.5 100.9 101.3 99.9Q97 97.8 94.5 92.2Q93.7 90.2 95.2 89.5Z';
-const BEAK = `<path d="${BEAK_D}" fill="${CORAL}" ${LINE} stroke-width="2.4"/>`;
-const SMILE = {
-  open: `<path d="M98 103.6Q103.5 106.6 109 103.6" fill="none" ${LINE} stroke-width="2"/>`,
-  happy: `<path d="M96.6 103Q103.5 108.8 110.4 103" fill="none" ${LINE} stroke-width="2.2"/>`,
-  rest: '',
-};
+// The beak: big and open, so it is the smile (there is no separate smile line): a wide, rounded coral upper
+// beak over a darker lower jaw, both outlined in ink, about 27 × 19 together. Resting closes it (the upper
+// beak alone).
+const CORAL_STRONG = '#E5532F';   // the lower jaw, as --coral-strong
+const BEAK_UPPER = 'M91.9 89.4Q103.5 85.4 115.1 89.4Q117.8 90.4 116.6 93.4Q114.2 98.6 108.1 100.4Q103.5 101.6 98.9 100.4Q92.8 98.6 90.5 93.4Q89.2 90.4 91.9 89.4Z';
+const BEAK_JAW = 'M94.6 95.8Q103.5 99.4 112.4 95.8Q111 103 106.1 105.4Q103.5 106.6 100.9 105.4Q96 103 94.6 95.8Z';
+const UPPER = `<path d="${BEAK_UPPER}" fill="${CORAL}" ${LINE} stroke-width="2.4"/>`;
+const BEAK = { open: `<path d="${BEAK_JAW}" fill="${CORAL_STRONG}" ${LINE} stroke-width="2.4"/>${UPPER}`, rest: UPPER };
 
 // Flippers, not mirror images, held slightly out from the body: the left one longer, angling down and out
 // from the shoulder below the dumbbell; the right one shorter and rounder, tucked close. Each turns about
@@ -116,8 +104,16 @@ const GYM = `
     </g>
   </g>`;
 
-// Feet: two small dark ovals, half tucked under the body's bottom curve (drawn behind it).
-const FEET = `<g class="py-feet"><ellipse cx="78.5" cy="232.2" rx="10.5" ry="5.2" fill="${PEN}"/><ellipse cx="112.4" cy="230.6" rx="10.3" ry="4.8" fill="${PEN}"/></g>`;
+// Feet: two flat, rounded ink triangles, 24 wide and 16 tall, toes turned 10° out, peeking from under the
+// body's bottom curve (drawn behind it, where the old oval feet were).
+function foot(cx, base, turn, w = 24, h = 16, r = 3.2) {
+  const a = (turn * Math.PI) / 180; const c = Math.cos(a); const s = Math.sin(a);
+  const corners = [[0, -h], [w / 2, 0], [-w / 2, 0]].map(([x, y]) => [cx + x * c - y * s, base + x * s + y * c]);
+  const toward = (p, q) => { const len = Math.hypot(q[0] - p[0], q[1] - p[1]); return [p[0] + (q[0] - p[0]) * r / len, p[1] + (q[1] - p[1]) * r / len]; };
+  const p = ([x, y]) => `${r1(x)} ${r1(y)}`;
+  return `${corners.map((v, i) => `${i ? 'L' : 'M'}${p(toward(v, corners[(i + 2) % 3]))}Q${p(v)} ${p(toward(v, corners[(i + 1) % 3]))}`).join('')}Z`;
+}
+const FEET = `<g class="py-feet"><path d="${foot(78.5, 237.4, -10)}" fill="${PEN}"/><path d="${foot(112.4, 235.4, 10)}" fill="${PEN}"/></g>`;
 
 // ---------- Gear, drawn for the round body (derived: the founder has not drawn any gear yet) ----------
 // The pieces keep their earlier shapes and colours, placed on the new body with these fits.
@@ -223,7 +219,7 @@ const HATS = {
 // Pengu wearing `look` (from state.look()), as markup in its own space.
 // pose: "stand", "cab", "bust" or "ride" (the Today hero: riding in the open cab of his engine, feet out
 // of sight in the cab, scarf streaming, right flipper waving, shirt on). base: sit in the lamp base (stand only).
-// mood: "open" (the drawing), "happy" (flippers up, happy eyes, a bigger smile) or "rest" (eyes closed,
+// mood: "open" (the drawing), "happy" (flippers up, happy eyes) or "rest" (eyes closed, beak closed,
 // flippers tucked, a small z). Happy and rest are derived from the drawing; nothing in the app asks for
 // rest yet.
 function penguMarkup(look, { pose = 'stand', base = false, mood = 'open' } = {}) {
@@ -241,8 +237,8 @@ function penguMarkup(look, { pose = 'stand', base = false, mood = 'open' } = {})
       ${look.backpack ? backpack() : ''}
       ${pose === 'stand' && !base ? FEET : ''}
       <g class="py-body"><path d="${BODY}" fill="${PINK}"/></g>
-      <g class="py-tuft" clip-path="url(#${id}-body)"><g fill="${PEN}" fill-opacity="${TUFT_INK}">${TUFT}</g></g>
-      <path class="py-outline" d="${BODY}" fill="none" ${LINE} stroke-width="3.6"/>
+      ${inner(id)}
+      <path class="py-outline" d="${OUTLINE}" fill="none" ${LINE} stroke-width="5.4"/>
       ${BLUSH_MARKUP}
       ${pose === 'cab' ? '' : GYM}
       ${look.outfit ? jacket(id) : ''}
@@ -252,7 +248,7 @@ function penguMarkup(look, { pose = 'stand', base = false, mood = 'open' } = {})
       ${flipper('r', FLIP_R, turnR)}
       <g class="py-eye py-eye-l">${eyes[0]}</g>
       <g class="py-eye py-eye-r">${eyes[1]}</g>
-      <g class="py-beak">${BEAK}${SMILE[mood] ?? SMILE.open}</g>
+      <g class="py-beak">${mood === 'rest' ? BEAK.rest : BEAK.open}</g>
       ${mood === 'rest' ? `<path class="py-zz" d="M158 40H167L158 50H167" fill="none" ${LINE} stroke-width="2.2"/>` : ''}
       ${look.hat && HATS[look.hat] ? `<g class="py-hat"><g transform="${HAT_FIT[look.hat] || HAT_FIT.cap}">${HATS[look.hat]}</g></g>` : ''}
     </g>
@@ -301,28 +297,29 @@ export function penguFigure(look, { cls = '', pose, view, base = false, mood = '
   return fitGym(svg);
 }
 
-// The big simple face that rises like a sun on the reward sheet: Pengu happy (derived from the drawing):
-// the same soft feathers, matching happy eyes sized like Pengu's, the same blush and the same rounder beak
-// (at 1.72×), with a smile. It wears the same hat as Pengu (the face is only the top of the head, so the
-// scarf and pack stay out of view). The space above the dome is kept for hats, with or without one, so the
-// face never shifts.
+// The big simple face that rises like a sun on the reward sheet: Pengu happy (derived from the drawing), in
+// the same two tones: the smooth pink head, Pengu's white face front (at 2.04×, anchored on the happy eyes),
+// matching happy eyes sized like Pengu's, the same blush and the same big open beak (at 1.72×, where the
+// old beak sat). It wears the same hat as Pengu (the face is only the top of the head, so the scarf and
+// pack stay out of view). The space above the dome is kept for hats, with or without one, so the face
+// never shifts.
 const FACE_HAT = 'translate(63 2) scale(2)';
-const FACE_FEATHERS = [[60, 134, 78, 100, 24], [84, 114, 108, 76, 28], [112, 96, 142, 60, 30], [148, 86, 179, 47, 31],
-  [186, 84, 217, 49, 30], [222, 89, 250, 60, 28], [252, 98, 277, 75, 24]].map(softFeather);
+const FACE_DOME = 'M6 170C6 92 86 42 181 42C276 42 354 94 354 170';
+const FACE_FRONT_AT = `translate(181 117) scale(2.04) translate(${-FACE_X} -88.3)`;
+const FACE_BEAK_AT = `translate(181 119) scale(1.72) translate(${-FACE_X} -86.6)`;
 export function faceFigure(cls = '', look = {}) {
   const svg = svgEl('0 -26 360 196', `py-art py-face ${cls}`.trim());
   const hat = look.hat && HATS[look.hat] ? `<g class="py-hat"><g transform="${FACE_HAT}">${HATS[look.hat]}</g></g>` : '';
   svg.innerHTML = `
-    <defs><clipPath id="pf${++uid}-dome"><path d="M6 170C6 92 86 42 181 42C276 42 354 94 354 170Z"/></clipPath></defs>
+    <defs><clipPath id="pf${++uid}-dome"><path d="${FACE_DOME}Z"/></clipPath></defs>
     <g class="py-face-body">
-      <path d="M6 170C6 92 86 42 181 42C276 42 354 94 354 170Z" fill="${PINK}"/>
-      <g clip-path="url(#pf${uid}-dome)"><g fill="${PEN}" fill-opacity="${TUFT_INK}">${FACE_FEATHERS.map((d) => `<path d="${d}"/>`).join('')}</g></g>
-      <path d="M6 170C6 92 86 42 181 42C276 42 354 94 354 170" fill="none" ${LINE} stroke-width="5"/>
+      <path d="${FACE_DOME}Z" fill="${PINK}"/>
+      <g class="py-inner" fill="${WHITE}" clip-path="url(#pf${uid}-dome)"><path class="py-face-front" d="${FACE_FRONT}" transform="${FACE_FRONT_AT}"/></g>
+      <path d="${FACE_DOME}" fill="none" ${LINE} stroke-width="7.5"/>
       <g class="py-blush">${cheek(113, 134, 2)}${cheek(245, 135, 2)}</g>
       <path d="M107 117Q127 90 147 117" fill="none" ${LINE} stroke-width="8"/>
       <path d="M211 118Q231 91 251 118" fill="none" ${LINE} stroke-width="8"/>
-      <path d="M166.7 124Q181 119 195.3 124Q197.9 125.2 196.5 128.6Q192.2 138.3 184.8 141.9Q181 143.6 177.2 141.9Q169.8 138.3 165.5 128.6Q164.1 125.2 166.7 124Z" fill="${CORAL}" ${LINE} stroke-width="4.4"/>
-      <path d="M162 150Q181 161 200 150" fill="none" ${LINE} stroke-width="4.4"/>
+      <g transform="${FACE_BEAK_AT}">${BEAK.open}</g>
     </g>${hat}`;
   return svg;
 }
@@ -444,8 +441,8 @@ export function trainFigure(look, { cls = '', rider = true, night = false } = {}
 
 // ---------- The Today hero: Pengu riding in the open cab of a compact engine ----------
 // The engine is drawn in Pengu's own 200 × 240 space, so Pengu rides at full size and the engine shares his
-// line: ink outlines at 3.6, the same rendered weight as his, and flat paint (no gradients, no shine). It is
-// only as long as Pengu is wide plus a short boiler, so the week gets the rail. Pengu is drawn first; the
+// line: ink outlines at 3.6, the weight of his flippers and shirt, and flat paint (no gradients, no shine).
+// It is only as long as Pengu is wide plus a short boiler, so the week gets the rail. Pengu is drawn first; the
 // cab wall covers his lower body (the shirt's hem tucks in under "Lover") and the wheels stand on the rail
 // at y 232. Paint, decal, headlamp and the extra car are the same upgrades as on the big train.
 const HERO_LINE = `${LINE} stroke-width="3.6"`;

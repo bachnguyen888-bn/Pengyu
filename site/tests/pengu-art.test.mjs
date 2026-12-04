@@ -1,10 +1,11 @@
-// The founder's Pengu ("Gym Lover"), as rules: the hand-traced body in its own 200 × 240 space, flat Pengu
-// pink with 3.6px ink outlines (round caps and joins), soft feathers as separate spikes (never one solid
-// cap), the Dec 4 compact face (variant D): matching eyes (two identical tall ovals with a white highlight
-// each; matching is the founder's Nov 27 decision), a soft rose blush, a rounder coral beak with a smile
-// line, a white shirt with "Gym Lover" in blue on it, every part motion.js moves
-// in its own group, gear drawn for the round body, and the legibility rule: the shirt, the belly words and
-// both dumbbells only where Pengu is on screen at 120px tall or more.
+// The founder's Pengu ("Gym Lover"), as rules: the hand-traced body in its own 200 × 240 space under a
+// smoothed outline (Dec 4, never more than 1 unit off the trace), two tones like a real penguin (Pengu pink
+// outside, a white face front and belly oval inside), flat fills and ink outlines (5.4 round the body, round
+// caps and joins), a smooth head with no tuft, the compact face (variant D): matching eyes (two identical
+// tall ovals with a white highlight each; matching is the founder's Nov 27 decision), a soft rose blush, a
+// big open coral beak that is the smile, flat triangle feet, a white shirt with "Gym Lover" in blue on it,
+// every part motion.js moves in its own group, gear drawn for the round body, and the legibility rule: the
+// shirt, the belly words and both dumbbells only where Pengu is on screen at 120px tall or more.
 // Run with: node --test "site/tests/*.test.mjs"
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -39,8 +40,8 @@ function group(html, cls) {
   }
   return '';
 }
-// The true size of a path (absolute M, L, Q, C and Z, as the art writes them), sampled along its curves.
-function box(d) {
+// Points along a path (absolute M, L, Q, C and Z, as the art writes them), sampled along its curves.
+function points(d, n = 24) {
   const t = d.match(/[MLQCZ]|-?\d*\.?\d+/g); const pts = []; let at = [0, 0]; let i = 0; let op = 'M';
   const num = () => Number(t[i++]);
   while (i < t.length) {
@@ -49,37 +50,90 @@ function box(d) {
     if (op === 'M' || op === 'L') { at = [num(), num()]; pts.push(at); continue; }
     const c = op === 'Q' ? [[num(), num()]] : [[num(), num()], [num(), num()]];
     const end = [num(), num()]; const ctrl = [at, ...c, end];
-    for (let k = 1; k <= 24; k++) {
-      const u = k / 24;
+    for (let k = 1; k <= n; k++) {
+      const u = k / n;
       const w = ctrl.length === 3 ? [(1 - u) ** 2, 2 * (1 - u) * u, u * u] : [(1 - u) ** 3, 3 * (1 - u) ** 2 * u, 3 * (1 - u) * u * u, u ** 3];
       pts.push([0, 1].map((j) => ctrl.reduce((sum, p, q) => sum + p[j] * w[q], 0)));
     }
     at = end;
   }
-  const xs = pts.map((p) => p[0]); const ys = pts.map((p) => p[1]);
-  return { w: Math.max(...xs) - Math.min(...xs), h: Math.max(...ys) - Math.min(...ys) };
+  return pts;
 }
+// The true size of a path.
+function box(d) {
+  const pts = points(d); const xs = pts.map((p) => p[0]); const ys = pts.map((p) => p[1]);
+  const [x0, y0, x1, y1] = [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
+  return { x0, y0, x1, y1, w: x1 - x0, h: y1 - y0 };
+}
+const segDist = (p, a, b) => {
+  const dx = b[0] - a[0]; const dy = b[1] - a[1];
+  const u = Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / (dx * dx + dy * dy || 1)));
+  return Math.hypot(p[0] - a[0] - u * dx, p[1] - a[1] - u * dy);
+};
+const distTo = (p, poly) => Math.min(...poly.map((a, i) => segDist(p, a, poly[(i + 1) % poly.length])));
+const inside = (p, poly) => {
+  let c = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const [xi, yi] = poly[i]; const [xj, yj] = poly[j];
+    if ((yi > p[1]) !== (yj > p[1]) && p[0] < ((xj - xi) * (p[1] - yi)) / (yj - yi) + xi) c = !c;
+  }
+  return c;
+};
+const ring = (cx, cy, rx, ry, n = 72) => Array.from({ length: n }, (_, k) => [cx + rx * Math.cos((2 * Math.PI * k) / n), cy + ry * Math.sin((2 * Math.PI * k) / n)]);
 
-test('the drawing keeps its own 200 × 240 space, the traced body, flat Pengu pink and 3.6px ink outlines', () => {
+test('the drawing keeps its own 200 × 240 space, the traced body in flat Pengu pink, and a smoothed 5.4px ink outline that never leaves the trace', () => {
   const stand = A.penguFigure(PLAIN, { pose: 'stand' });
   assert.equal(stand.attrs.viewBox, '0 0 200 240');
   const html = stand.html;
   const pink = /--pengu: (#[0-9A-F]{6});/.exec(read('pengu.css'))[1];
-  assert.match(group(html, 'py-body'), new RegExp(`<path d="M177\\.2 77\\.5C186\\.6 85\\.8[^"]*Z" fill="${pink}"/>`), 'the founder\'s trace, filled with the codebase pink');
-  assert.match(html, new RegExp(`class="py-outline" d="M177\\.2 77\\.5[^"]*Z" fill="none" stroke="${INK}" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.6"`));
+  const body = new RegExp(`<g class="py-body"><path d="(M177\.2 77\.5C186\.6 85\.8[^"]*Z)" fill="${pink}"/></g>`).exec(html);
+  assert.ok(body, 'the founder\'s trace, filled with the codebase pink');
+  const line = new RegExp(`<path class="py-outline" d="(M[^"]*Z)" fill="none" stroke="${INK}" stroke-linecap="round" stroke-linejoin="round" stroke-width="5\.4"/>`).exec(html);
+  assert.ok(line, 'an ink outline at 5.4, round caps and joins');
+  assert.notEqual(line[1], body[1], 'drawn along a smoothed copy of the trace');
+  assert.equal((line[1].match(/C/g) || []).length, 48, '48 even curves');
+  const trace = points(body[1]); const smooth = points(line[1]);
+  const off = Math.max(...trace.map((p) => distTo(p, smooth)), ...smooth.map((p) => distTo(p, trace)));
+  assert.ok(off <= 1, `never more than 1 unit off the trace, well inside half the line (2.7), so the pink edge sits under the ink (${off.toFixed(2)})`);
   assert.doesNotMatch(html, /Gradient|fill="url\(/, 'no gradients on Pengu: flat fills only');
 });
 
-test('the tuft is soft feather spikes at ink 30%, with no quill lines, never one solid cap', () => {
-  const tuft = group(A.penguFigure(PLAIN, { pose: 'stand' }).html, 'py-tuft');
-  assert.match(tuft, new RegExp(`<g fill="${INK}" fill-opacity="\\.3">`));
-  const leaves = [...tuft.matchAll(/<path d="(M[^"]*Z)"\/>/g)].map((m) => m[1]);
-  assert.ok(leaves.length >= 4, `${leaves.length} separate feathers`);
-  for (const d of leaves) {
-    const b = box(d);
-    assert.ok(b.w < 30 && b.h < 32, `each feather is a small spike, not a cap (${b.w.toFixed(1)} × ${b.h.toFixed(1)})`);
+test('the head is smooth: no tuft, no feather spikes or quills, nothing ink-tinted on the pink', () => {
+  for (const pose of ['stand', 'bust']) {
+    const html = A.penguFigure(PLAIN, { pose }).html;
+    assert.doesNotMatch(html, /py-tuft/, `${pose}: no tuft`);
+    assert.doesNotMatch(html, /fill="#2B2628" fill-opacity/, `${pose}: no ink-tinted shapes (the old feathers were ink at 30%)`);
   }
-  assert.doesNotMatch(tuft, /fill="none"/, 'no quill lines: soft feathers, not scratches');
+});
+
+test('two tones, like a real penguin: a white face front and a white belly oval nested in the pink body, the shirt outlined over the belly', () => {
+  const html = A.penguFigure(PLAIN, { pose: 'stand' }).html;
+  const inner = group(html, 'py-inner');
+  assert.match(inner, /^<g class="py-inner" fill="#FFFFFF" clip-path="url\(#pg\d+-body\)">/, 'white, kept inside the body');
+  assert.equal(/--card: (#[0-9A-F]{6});/.exec(read('pengu.css'))[1], '#FFFFFF', 'the white is the shirt\'s card white');
+  assert.doesNotMatch(inner, /stroke=/, 'fills only: no ink line between the two tones');
+  const at = (s) => html.indexOf(s);
+  assert.ok(at('class="py-body"') < at('class="py-inner"') && at('class="py-inner"') < at('class="py-outline"'), 'over the pink, under the outline');
+  assert.ok(at('class="py-inner"') < at('class="py-blush"') && at('class="py-inner"') < at('class="py-gym"'), 'under the blush, the shirt, the eyes and the beak');
+  // the face front takes in both eyes (with room for eye-follow), the blush and the beak
+  const face = points(/class="py-face-front" d="([^"]*)"/.exec(inner)[1]);
+  const eyes = ['py-eye py-eye-l', 'py-eye py-eye-r'].map((cls) => /<ellipse cx="([\d.]+)" cy="([\d.]+)" rx="([\d.]+)" ry="([\d.]+)" fill="#2B2628"\/>/.exec(group(html, cls)).slice(1).map(Number));
+  for (const [cx, cy, rx, ry] of eyes) assert.ok(ring(cx, cy, rx + 2, ry + 2).every((p) => inside(p, face)), 'each eye on white, with 2 units to spare');
+  const cheeks = [...group(html, 'py-blush').matchAll(/<ellipse cx="([\d.]+)" cy="([\d.]+)" rx="([\d.]+)" ry="([\d.]+)"/g)].map((m) => m.slice(1).map(Number));
+  assert.ok(cheeks.every(([cx, cy, rx, ry]) => ring(cx, cy, rx, ry).every((p) => inside(p, face))), 'the blush on white');
+  const beak = [...group(html, 'py-beak').matchAll(/<path d="([^"]*)"/g)].flatMap((m) => points(m[1]));
+  assert.ok(beak.every((p) => inside(p, face)), 'the beak on white');
+  // the belly: an oval nested inside the body with pink all round it, showing below the shirt's hem and beside it
+  const [cx, cy, rx, ry] = /class="py-belly" cx="([\d.]+)" cy="([\d.]+)" rx="([\d.]+)" ry="([\d.]+)"/.exec(inner).slice(1).map(Number);
+  const body = points(/<g class="py-body"><path d="([^"]*)"/.exec(html)[1]);
+  const belly = ring(cx, cy, rx, ry);
+  assert.ok(belly.every((p) => inside(p, body)), 'inside the body');
+  const rim = Math.min(...belly.map((p) => distTo(p, body)));
+  assert.ok(rim >= 6, `pink all round it, past the outline (${rim.toFixed(1)} units at the thinnest)`);
+  const shirt = box(/class="py-shirt" d="([^"]*)"/.exec(html)[1]);
+  assert.ok(cy + ry >= shirt.y1 + 12, `the belly shows below the shirt's hem (${(cy + ry - shirt.y1).toFixed(1)} units)`);
+  assert.ok(cx - rx < 54 && cx + rx > 146, 'and beside the shirt, below the sleeves');
+  assert.doesNotMatch(group(html, 'py-gym'), /class="py-belly"|class="py-face-front"/, 'not part of the shirt group: both tones show at every size');
 });
 
 test('the eyes match: two identical tall ink ovals with one white highlight each, centred on the face', () => {
@@ -107,13 +161,37 @@ test('a soft rose blush under each eye: deeper than Pengu pink, three flat steps
   assert.ok(html.indexOf('py-blush') < html.indexOf('py-eye'), 'drawn under the eyes and beak');
 });
 
-test('the beak is rounder and coral with an ink outline, and a short smile line sits under it', () => {
-  const beak = group(A.penguFigure(PLAIN, { pose: 'stand' }).html, 'py-beak');
-  const shape = /<path d="([^"]*)" fill="#FF6B4A" stroke="#2B2628"/.exec(beak);
-  assert.ok(shape, 'coral, outlined in ink');
-  const b = box(shape[1]);
-  assert.ok(b.w <= 20 && b.h <= 14, `still small, about 19 × 12: ${b.w.toFixed(1)} × ${b.h.toFixed(1)}`);
-  assert.match(beak, /fill="none" stroke="#2B2628"[^>]*stroke-width="2"/, 'the smile line, 2 wide');
+test('the beak is big and open, so it is the smile: a wide coral upper beak over a darker jaw, both outlined in ink, no smile line; resting closes it', () => {
+  const html = A.penguFigure(PLAIN, { pose: 'stand' }).html;
+  const beak = group(html, 'py-beak');
+  const upper = /<path d="([^"]*)" fill="#FF6B4A" stroke="#2B2628"[^>]*stroke-width="2\.4"\/>/.exec(beak);
+  const jaw = /<path d="([^"]*)" fill="#E5532F" stroke="#2B2628"[^>]*stroke-width="2\.4"\/>/.exec(beak);
+  assert.ok(upper && jaw, 'a coral upper beak and a lower jaw, both outlined in ink');
+  assert.equal(/--coral-strong: (#[0-9A-F]{6});/.exec(read('pengu.css'))[1], '#E5532F', 'the jaw is the palette\'s strong coral');
+  assert.ok(beak.indexOf(jaw[0]) < beak.indexOf(upper[0]), 'the jaw tucks under the upper beak');
+  const u = box(upper[1]); const both = box(upper[1] + jaw[1]);
+  assert.ok(u.w >= 24 && u.w <= 30, `big: the upper beak about 27 across (${u.w.toFixed(1)})`);
+  assert.ok(both.h >= 16 && both.h <= 21, `open: about 19 tall with the jaw (${both.h.toFixed(1)})`);
+  const eyes = ['py-eye py-eye-l', 'py-eye py-eye-r'].map((cls) => /<ellipse cx="([\d.]+)" cy="[\d.]+" rx="([\d.]+)"/.exec(group(html, cls)).slice(1).map(Number));
+  assert.ok(both.x0 > eyes[0][0] + eyes[0][1] && both.x1 < eyes[1][0] - eyes[1][1], 'between the eyes, clear of both');
+  for (const mood of ['open', 'happy']) assert.doesNotMatch(group(A.penguFigure(PLAIN, { pose: 'stand', mood }).html, 'py-beak'), /fill="none"/, `${mood}: no separate smile line`);
+  const rest = group(A.penguFigure(PLAIN, { pose: 'stand', mood: 'rest' }).html, 'py-beak');
+  assert.ok(rest.includes(upper[0]) && !rest.includes('#E5532F'), 'resting: the beak closed (the upper beak alone)');
+});
+
+test('the feet are two flat, rounded ink triangles, toes turned out, peeking from under the body', () => {
+  const html = A.penguFigure(PLAIN, { pose: 'stand' }).html;
+  const feet = [...group(html, 'py-feet').matchAll(/<path d="([^"]*)" fill="#2B2628"\/>/g)].map((m) => m[1]);
+  assert.equal(feet.length, 2, 'two feet, flat ink');
+  assert.ok(html.indexOf('class="py-feet"') < html.indexOf('class="py-body"'), 'drawn behind the body, so they peek out from under it');
+  const body = box(/<g class="py-body"><path d="([^"]*)"/.exec(html)[1]);
+  const [l, r] = feet.map(box);
+  for (const [d, b] of [[feet[0], l], [feet[1], r]]) {
+    assert.equal((d.match(/Q/g) || []).length, 3, 'a triangle with three rounded corners');
+    assert.ok(b.w > b.h && b.w >= 20 && b.w <= 26, `flat: wider than tall (${b.w.toFixed(1)} × ${b.h.toFixed(1)})`);
+    assert.ok(b.y0 < body.y1 - 6 && b.y1 > body.y1 + 2 && b.y1 <= 240, `tucked under the body, toes peeking out, inside the drawing (y ${b.y0.toFixed(1)} to ${b.y1.toFixed(1)})`);
+  }
+  assert.ok(l.x1 < r.x0 + 2, 'side by side');
 });
 
 test('every part motion.js moves is its own group, with no fixed transform on the moving group itself', () => {
@@ -122,7 +200,7 @@ test('every part motion.js moves is its own group, with no fixed transform on th
   const looks = { ...PLAIN, scarf: true, hat: 'cap', backpack: true };
   for (const pose of ['stand', 'bust']) {
     const html = A.penguFigure(looks, { pose }).html;
-    for (const cls of ['py-pengu', 'py-body', 'py-tuft', 'py-eye py-eye-l', 'py-eye py-eye-r', 'py-beak', 'py-flipper-l', 'py-flipper-r', 'py-scarf', 'py-scarf-tail', 'py-hat', 'py-backpack', 'py-straps']) {
+    for (const cls of ['py-pengu', 'py-body', 'py-inner', 'py-eye py-eye-l', 'py-eye py-eye-r', 'py-beak', 'py-flipper-l', 'py-flipper-r', 'py-scarf', 'py-scarf-tail', 'py-hat', 'py-backpack', 'py-straps']) {
       assert.match(html, new RegExp(`<g class="${cls}"(?![^>]*transform=)[^>]*>`), `${pose}: ${cls}, with no transform of its own`);
     }
   }
@@ -170,27 +248,34 @@ test('the 120px rule: the shirt, the belly words and both dumbbells only where P
   } finally { delete globalThis.ResizeObserver; }
 });
 
-test('the reward face is Pengu happy: soft feathers, matching happy eyes, blush, the coral beak and a smile', () => {
+test('the reward face is Pengu happy in the same two tones: smooth pink head, white face front, matching happy eyes, blush and the big open beak', () => {
   const face = A.faceFigure('', PLAIN).html;
   assert.match(face, /fill="#F7BFDF"/);
+  assert.match(face, /<g class="py-inner" fill="#FFFFFF" clip-path="url\(#pf\d+-dome\)"><path class="py-face-front" d="[^"]+" transform="[^"]+"\/><\/g>/, 'Pengu\'s white face front, kept inside the dome');
+  assert.doesNotMatch(face, /fill="#2B2628" fill-opacity/, 'a smooth head: no feathers');
   assert.match(face, /fill="#FF6B4A" stroke="#2B2628"/, 'the coral beak, outlined');
-  const arcs = [...face.matchAll(/<path d="M([\d.]+) [\d.]+Q[\d.]+ [\d.]+ ([\d.]+) [\d.]+" fill="none" stroke="#2B2628"/g)].slice(0, 2).map((m) => Number(m[2]) - Number(m[1]));
+  assert.match(face, /fill="#E5532F" stroke="#2B2628"/, 'open, over the darker jaw');
+  const arcs = [...face.matchAll(/<path d="M([\d.]+) [\d.]+Q[\d.]+ [\d.]+ ([\d.]+) [\d.]+" fill="none" stroke="#2B2628"/g)].map((m) => Number(m[2]) - Number(m[1]));
   assert.equal(arcs.length, 2);
   assert.equal(arcs[0], arcs[1], 'the happy eyes match: the same width');
+  assert.equal((face.match(/fill="none"/g) || []).length, 3, 'the only lines are the head\'s outline and the two eyes: no separate smile');
   assert.equal((group(face, 'py-blush').match(/fill="#F27FA8"/g) || []).length, 6, 'the same blush as Pengu: two cheeks, three flat steps');
-  assert.match(face, /fill="#2B2628" fill-opacity="\.3"/, 'the same soft feathers');
   assert.doesNotMatch(face, /Gradient/, 'no gradient');
 });
 
-test('the static copies of Pengu (favicon, 404, privacy) and the tab-bar glyph carry the same face', () => {
+test('the static copies of Pengu (favicon, 404, privacy) carry the same face and tones, and the tab-bar glyph marks the belly with one line', () => {
   for (const file of ['favicon.svg', '404.html', 'privacy.html']) {
     const page = read(file);
     assert.equal((page.match(/<ellipse cx="[\d.]+" cy="84" rx="8\.8" ry="10\.8" fill="#2B2628"\/>/g) || []).length, 2, `${file}: the matching oval eyes`);
     assert.match(page, /class="py-blush"/, `${file}: the blush`);
+    assert.match(page, /class="py-inner" fill="#FFFFFF"/, `${file}: the white face front and belly`);
+    assert.doesNotMatch(page, /py-tuft/, `${file}: no tuft`);
     assert.doesNotMatch(page, /<circle cx="[\d.]+" cy="[\d.]+" r="5\.5" fill="#2B2628"\/>|stroke-width="1\.8"\/><circle/, `${file}: no old dot or ringed eye`);
   }
   const tab = /<symbol id="i-pengu"[^]*?<\/symbol>/.exec(read('clearhealth-pengu.html'))[0];
   const eyes = [...tab.matchAll(/<ellipse cx="[\d.]+" cy="([\d.]+)" rx="([\d.]+)" ry="([\d.]+)" fill="currentColor"/g)].map((m) => m.slice(1).join());
   assert.equal(eyes.length, 2, 'the tab glyph has two oval eyes');
   assert.equal(eyes[0], eyes[1], 'and they match');
+  assert.doesNotMatch(tab, /stroke-opacity/, 'no feather strokes');
+  assert.equal((tab.match(/<path d="M8\.6 15\.9C[^"]*" stroke-width="1\.1"\/>/g) || []).length, 1, 'one belly line, the only two-tone mark at 24px (no face-front line)');
 });
