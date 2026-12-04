@@ -1,7 +1,8 @@
 // The founder's Pengu ("Gym Lover"), as rules: the hand-traced body in its own 200 × 240 space, flat Pengu
-// pink with 3.6px ink outlines (round caps and joins), feathers as separate spikes (never one solid cap),
-// matching eyes (two identical filled dots, about 11 across — the founder's Nov 27 decision), a white
-// shirt with "Gym Lover" in blue on it, a small coral beak with a smile line, every part motion.js moves
+// pink with 3.6px ink outlines (round caps and joins), soft feathers as separate spikes (never one solid
+// cap), the Dec 4 compact face (variant D): matching eyes (two identical tall ovals with a white highlight
+// each; matching is the founder's Nov 27 decision), a soft rose blush, a rounder coral beak with a smile
+// line, a white shirt with "Gym Lover" in blue on it, every part motion.js moves
 // in its own group, gear drawn for the round body, and the legibility rule: the shirt, the belly words and
 // both dumbbells only where Pengu is on screen at 120px tall or more.
 // Run with: node --test "site/tests/*.test.mjs"
@@ -67,41 +68,51 @@ test('the drawing keeps its own 200 × 240 space, the traced body, flat Pengu pi
   assert.match(group(html, 'py-body'), new RegExp(`<path d="M177\\.2 77\\.5C186\\.6 85\\.8[^"]*Z" fill="${pink}"/>`), 'the founder\'s trace, filled with the codebase pink');
   assert.match(html, new RegExp(`class="py-outline" d="M177\\.2 77\\.5[^"]*Z" fill="none" stroke="${INK}" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.6"`));
   assert.doesNotMatch(html, /Gradient|fill="url\(/, 'no gradients on Pengu: flat fills only');
-  assert.doesNotMatch(html, /#F27FA8/, 'no blush');
 });
 
-test('the tuft is separate feather spikes at ink 55%, with four to six quill lines, never one solid cap', () => {
+test('the tuft is soft feather spikes at ink 30%, with no quill lines, never one solid cap', () => {
   const tuft = group(A.penguFigure(PLAIN, { pose: 'stand' }).html, 'py-tuft');
-  assert.match(tuft, new RegExp(`<g fill="${INK}" fill-opacity="\\.55">`));
+  assert.match(tuft, new RegExp(`<g fill="${INK}" fill-opacity="\\.3">`));
   const leaves = [...tuft.matchAll(/<path d="(M[^"]*Z)"\/>/g)].map((m) => m[1]);
   assert.ok(leaves.length >= 4, `${leaves.length} separate feathers`);
   for (const d of leaves) {
     const b = box(d);
     assert.ok(b.w < 30 && b.h < 32, `each feather is a small spike, not a cap (${b.w.toFixed(1)} × ${b.h.toFixed(1)})`);
   }
-  const quills = /<path d="([^"]*)" fill="none" stroke="#2B2628"[^>]*stroke-width="1\.5"/.exec(tuft);
-  assert.ok(quills, 'quill lines in ink at 1.5');
-  const count = quills[1].split('M').length - 1;
-  assert.ok(count >= 4 && count <= 6, `${count} quill lines`);
+  assert.doesNotMatch(tuft, /fill="none"/, 'no quill lines: soft feathers, not scratches');
 });
 
-test('the eyes match: two identical filled ink dots, about 11 across', () => {
+test('the eyes match: two identical tall ink ovals with one white highlight each, centred on the face', () => {
   const html = A.penguFigure(PLAIN, { pose: 'stand' }).html;
   const left = group(html, 'py-eye py-eye-l'); const right = group(html, 'py-eye py-eye-r');
-  const l = /<circle cx="[\d.]+" cy="[\d.]+" r="([\d.]+)" fill="#2B2628"\/>/.exec(left);
-  const r = /<circle cx="[\d.]+" cy="[\d.]+" r="([\d.]+)" fill="#2B2628"\/>/.exec(right);
-  assert.ok(l && r, 'a filled dot for each eye');
-  assert.equal(Number(r[1]), Number(l[1]), 'the two eyes are the same size');
-  assert.ok(Number(l[1]) * 2 >= 10 && Number(l[1]) * 2 <= 12, 'each eye about 11 across');
-  assert.doesNotMatch(right, /fill="none"/, 'no ringed eye: the right eye is a filled dot too');
+  const oval = /<ellipse cx="([\d.]+)" cy="([\d.]+)" rx="([\d.]+)" ry="([\d.]+)" fill="#2B2628"\/>/;
+  const l = oval.exec(left); const r = oval.exec(right);
+  assert.ok(l && r, 'a filled ink oval for each eye');
+  assert.deepEqual([r[2], r[3], r[4]], [l[2], l[3], l[4]], 'the two eyes are the same size, at the same height');
+  const [w, h] = [Number(l[3]) * 2, Number(l[4]) * 2];
+  assert.ok(w >= 16 && w <= 19 && h >= 20 && h <= 23 && h > w, `each eye a tall oval, about 18 × 22: ${w} × ${h}`);
+  assert.equal((Number(l[1]) + Number(r[1])) / 2, 103.5, 'the eyes are centred on the head');
+  for (const eye of [left, right]) assert.equal((eye.match(/fill="#FFFFFF"/g) || []).length, 1, 'one white highlight, inside the eye\'s own group');
+  assert.doesNotMatch(right, /fill="none"/, 'no ringed eye: the right eye is filled too');
 });
 
-test('the beak is small and coral with an ink outline, and a short smile line sits under it', () => {
+test('a soft rose blush under each eye: deeper than Pengu pink, three flat steps, no gradient or blur', () => {
+  const html = A.penguFigure(PLAIN, { pose: 'stand' }).html;
+  const blush = group(html, 'py-blush');
+  const steps = [...blush.matchAll(/<ellipse cx="([\d.]+)" cy="([\d.]+)"[^>]*fill="#F27FA8" fill-opacity="([\d.]+)"\/>/g)];
+  assert.equal(steps.length, 6, 'three steps a cheek');
+  assert.equal(new Set(steps.map((m) => m[1])).size, 2, 'two cheeks');
+  assert.ok(steps.every((m) => Number(m[2]) > 84), 'under the eyes');
+  assert.doesNotMatch(blush, /filter|Gradient|url\(/, 'flat fills only');
+  assert.ok(html.indexOf('py-blush') < html.indexOf('py-eye'), 'drawn under the eyes and beak');
+});
+
+test('the beak is rounder and coral with an ink outline, and a short smile line sits under it', () => {
   const beak = group(A.penguFigure(PLAIN, { pose: 'stand' }).html, 'py-beak');
   const shape = /<path d="([^"]*)" fill="#FF6B4A" stroke="#2B2628"/.exec(beak);
   assert.ok(shape, 'coral, outlined in ink');
   const b = box(shape[1]);
-  assert.ok(b.w <= 20 && b.h <= 12, `small, about 16 × 10: ${b.w.toFixed(1)} × ${b.h.toFixed(1)}`);
+  assert.ok(b.w <= 20 && b.h <= 14, `still small, about 19 × 12: ${b.w.toFixed(1)} × ${b.h.toFixed(1)}`);
   assert.match(beak, /fill="none" stroke="#2B2628"[^>]*stroke-width="2"/, 'the smile line, 2 wide');
 });
 
@@ -159,12 +170,27 @@ test('the 120px rule: the shirt, the belly words and both dumbbells only where P
   } finally { delete globalThis.ResizeObserver; }
 });
 
-test('the reward face is Pengu happy: feathers, matching happy eyes, the coral beak and a smile, no blush', () => {
+test('the reward face is Pengu happy: soft feathers, matching happy eyes, blush, the coral beak and a smile', () => {
   const face = A.faceFigure('', PLAIN).html;
   assert.match(face, /fill="#F7BFDF"/);
   assert.match(face, /fill="#FF6B4A" stroke="#2B2628"/, 'the coral beak, outlined');
   const arcs = [...face.matchAll(/<path d="M([\d.]+) [\d.]+Q[\d.]+ [\d.]+ ([\d.]+) [\d.]+" fill="none" stroke="#2B2628"/g)].slice(0, 2).map((m) => Number(m[2]) - Number(m[1]));
   assert.equal(arcs.length, 2);
   assert.equal(arcs[0], arcs[1], 'the happy eyes match: the same width');
-  assert.doesNotMatch(face, /#F27FA8|Gradient/, 'no blush, no gradient');
+  assert.equal((group(face, 'py-blush').match(/fill="#F27FA8"/g) || []).length, 6, 'the same blush as Pengu: two cheeks, three flat steps');
+  assert.match(face, /fill="#2B2628" fill-opacity="\.3"/, 'the same soft feathers');
+  assert.doesNotMatch(face, /Gradient/, 'no gradient');
+});
+
+test('the static copies of Pengu (favicon, 404, privacy) and the tab-bar glyph carry the same face', () => {
+  for (const file of ['favicon.svg', '404.html', 'privacy.html']) {
+    const page = read(file);
+    assert.equal((page.match(/<ellipse cx="[\d.]+" cy="84" rx="8\.8" ry="10\.8" fill="#2B2628"\/>/g) || []).length, 2, `${file}: the matching oval eyes`);
+    assert.match(page, /class="py-blush"/, `${file}: the blush`);
+    assert.doesNotMatch(page, /<circle cx="[\d.]+" cy="[\d.]+" r="5\.5" fill="#2B2628"\/>|stroke-width="1\.8"\/><circle/, `${file}: no old dot or ringed eye`);
+  }
+  const tab = /<symbol id="i-pengu"[^]*?<\/symbol>/.exec(read('clearhealth-pengu.html'))[0];
+  const eyes = [...tab.matchAll(/<ellipse cx="[\d.]+" cy="([\d.]+)" rx="([\d.]+)" ry="([\d.]+)" fill="currentColor"/g)].map((m) => m.slice(1).join());
+  assert.equal(eyes.length, 2, 'the tab glyph has two oval eyes');
+  assert.equal(eyes[0], eyes[1], 'and they match');
 });
