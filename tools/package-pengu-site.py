@@ -27,6 +27,8 @@ with tempfile.TemporaryDirectory() as tmp:
     shutil.copytree(SITE / 'fonts', dest / 'fonts')
     shutil.copytree(SITE / 'icons', dest / 'icons')
     shutil.copytree(SITE / 'js', dest / 'js')
+    # The soft-3D Pengu pictures: sw.js keeps them offline, and one missing file would stop it installing.
+    shutil.copytree(SITE / 'assets', dest / 'assets')
     for img in SITE.glob('img/*.webp'):
         if img.name.startswith(('stage-pengu-', 'station-', 'pengu-lamp-')):
             shutil.copy(img, dest / 'img' / img.name)

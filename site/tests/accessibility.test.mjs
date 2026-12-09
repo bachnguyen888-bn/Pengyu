@@ -41,6 +41,7 @@ test('the reward opens with focus on its readable heading rather than scrolling 
     rewardCopy: () => ({ title: 'Workout logged.', lines: ['+10 Fish'], stamp: false, extra: null, postcard: false, stop: '' }),
     openSheet: (_className, _label, build) => build(panel, () => {}),
     goalBlock: () => null, bandsArt: () => null, faceArt: () => null, rise() {},
+    soft3dPanel: (kind, cls) => h('figure', { class: `py-3d is-${kind} ${cls}` }),
   });
   const nodes = panel.children.flatMap(all);
   const heading = nodes.find((n) => n.tag === 'h2' && n.attrs.id === 'py-reward-title');

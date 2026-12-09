@@ -165,7 +165,7 @@ test('nothing new: nothing is written', async () => {
   assert.equal((await state(caches)).next, undefined);
 });
 
-test('offline, pages and files all come from the kept set', async () => {
+test('offline, pages, scripts and pictures all come from the kept set', async () => {
   const { net, sw } = await installed();
   net.down = true;
   const hits = net.hits;
@@ -174,6 +174,7 @@ test('offline, pages and files all come from the kept set', async () => {
   assert.match(app.text, /<main id="main"/);
   assert.match((await sw.get('/privacy', { navigate: true, opens: 'b' })).text, /<h1>Privacy<\/h1>/);
   assert.match((await sw.get('/no-such-page', { navigate: true, opens: 'c' })).text, /This page isn’t on the route\./, 'the kept not-found page');
-  for (const path of SHELL.filter((p) => p.endsWith('.js'))) assert.equal((await sw.get(path, { client: 'a' })).status, 200, path);
+  for (const path of SHELL.filter((p) => /\.(?:js|webp)$/.test(p))) assert.equal((await sw.get(path, { client: 'a' })).status, 200, path);
+  assert.equal(SHELL.filter((p) => p.endsWith('.webp')).length, 2, 'the two soft-3D pictures the app shows are in the kept set');
   assert.ok(net.hits > hits, 'it did try the network in the background, and that failure changed nothing');
 });

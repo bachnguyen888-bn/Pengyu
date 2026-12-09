@@ -1,5 +1,5 @@
 // Pengyu's service worker: after the first visit, the app works with no connection at all.
-// It keeps copies of the app's own files only (pages, styles, code, fonts and icons). Your plan,
+// It keeps copies of the app's own files only (pages, styles, code, fonts, icons and pictures). Your plan,
 // workouts and Fish stay in localStorage on this device and are never sent anywhere.
 //
 // The files are kept as one complete set, and a page only ever gets files from one set:
@@ -38,11 +38,16 @@ const SHELL = [
   'js/pengyu/plan.js',
   'js/pengyu/route.js',
   'js/pengyu/shop.js',
+  'js/pengyu/soft3d.js',
   'js/pengyu/state.js',
   'js/pengyu/story.js',
   'js/pengyu/ui.js',
   'js/pengyu/window.js',
   'js/vendor/anime.esm.min.js',
+  // The soft-3D Pengu pictures the app shows (soft3d.js), so they show offline too. The hero render in the
+  // same folder is shown nowhere, so it is not kept.
+  'assets/pengu-3d/pengu-celebrating-3d.webp',
+  'assets/pengu-3d/pengu-resting-3d.webp',
 ];
 
 // Addresses that show the app, and the privacy page's two addresses.

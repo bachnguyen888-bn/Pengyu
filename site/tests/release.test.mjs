@@ -164,8 +164,8 @@ test('sharing promises: the postcard’s link starts off, the only address is th
   assert.deepEqual([...urls], [], 'no address is written into the app code: the link comes only from the page’s meta tag');
 });
 
-test('Pengu’s window, the invitation and the token save nothing and track nothing', () => {
-  for (const file of ['js/pengyu/window.js', 'js/pengyu/story.js', 'js/pengyu/invite.js']) {
+test('Pengu’s window, the invitation, the token and the soft-3D pictures save nothing and track nothing', () => {
+  for (const file of ['js/pengyu/window.js', 'js/pengyu/story.js', 'js/pengyu/invite.js', 'js/pengyu/soft3d.js']) {
     const src = read(file);
     assert.doesNotMatch(src, /localStorage|sessionStorage|logEvent|fetch\(|sendBeacon|XMLHttpRequest|Math\.random/, `${file} keeps and sends nothing, and draws nothing at random`);
   }

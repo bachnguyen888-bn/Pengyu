@@ -32,11 +32,14 @@ test('every file in the offline list exists', () => {
   for (const path of SHELL) assert.ok(exists(path === './' ? 'clearhealth-pengu.html' : path), path);
 });
 
-test('the offline list holds every script, style and font the app loads', () => {
+test('the offline list holds every script, style, font and picture the app loads', () => {
   const html = read('clearhealth-pengu.html');
   const page = [...html.matchAll(/(?:src|href)="([^"]+\.(?:js|css|woff2|svg|webmanifest))"/g)].map((m) => m[1]);
   const css = [...read('pengu.css').matchAll(/url\("?((?:fonts|icons)\/[^")]+)"?\)/g)].map((m) => m[1]);
-  for (const path of new Set([...modules(), ...page, ...css])) assert.ok(SHELL.includes(path), `${path} is kept for offline`);
+  const pictures = modules().flatMap((path) => [...read(path).matchAll(/'(assets\/[^']+\.(?:webp|png|jpg|svg))'/g)].map((m) => m[1]));
+  assert.deepEqual(pictures.sort(), ['assets/pengu-3d/pengu-celebrating-3d.webp', 'assets/pengu-3d/pengu-resting-3d.webp'], 'the two soft-3D Pengu pictures the app shows were found');
+  assert.ok(!SHELL.includes('assets/pengu-3d/pengu-hero-3d.webp'), 'the hero render, shown nowhere, is not kept offline');
+  for (const path of new Set([...modules(), ...page, ...css, ...pictures])) assert.ok(SHELL.includes(path), `${path} is kept for offline`);
   for (const path of ['./', 'privacy.html', '404.html']) assert.ok(SHELL.includes(path), path);
 });
 

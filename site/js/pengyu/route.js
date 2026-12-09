@@ -22,6 +22,7 @@ import { countTo, toast as fxToast } from '../fx.js';
 import { tipWanted, saveBackup } from './backup.js';
 import { buildWindow } from './window.js';
 import { inviteBody } from './invite.js';
+import { soft3dPanel, restDay } from './soft3d.js';
 
 const NS = 'http://www.w3.org/2000/svg';
 let pending = null;   // a log in flight: what the screen showed before Begin, then what it paid
@@ -427,7 +428,11 @@ function openReward(res, before = null) {
       copy.stop ? h('p', { class: 'py-reward-stop num' }, copy.stop) : null,
       copy.postcard ? h('p', { class: 'py-reward-postcard' }, icon('i-stamp'), h('span', {}, 'Your first postcard is ready. ', h('button', { class: 'link', type: 'button', id: 'py-reward-postcard', onclick: () => { close(true); refs.onPostcard(); } }, 'Preview your postcard'))) : null,
       goalBlock(close, before),
-      h('button', { class: 'btn glass-coral py-reward-ok', type: 'button', onclick: () => close() }, 'Nice'),
+      // Nice, with the soft-3D cheer beside it, hanging over the empty top of the bands: Nice stays where
+      // it was and the sheet does not grow (pengu.css).
+      h('div', { class: 'py-reward-act' },
+        h('button', { class: 'btn glass-coral py-reward-ok', type: 'button', onclick: () => close() }, 'Nice'),
+        soft3dPanel('celebrating', 'py-reward-3d')),
       h('div', { class: 'py-reward-art', 'aria-hidden': 'true' }, bandsArt(), h('div', { class: 'py-reward-face' }, faceArt())),
     ].filter(Boolean));
     rise(panel.querySelector('.py-reward-face'));
@@ -615,8 +620,11 @@ export function renderToday(root, rerender, { onShop = () => {}, onPlan = () => 
   const streakChip = streak >= 1 ? h('p', { class: `py-streak-chip${late ? ' is-left' : ''}` }, 'Week streak ', h('strong', {}, String(streak))) : null;
   const route = routeBlock(r, look, before && pending.arriving ? S.today() : '', ahead);
   const onwardDiv = r && ahead ? h('div', { class: 'py-onward' }, goalRow(), windowButton()) : r && S.logPreview().kind !== 'planned' ? onward() : null;
+  // A rest day: the soft-3D picture of Pengu resting closes the stage, after everything else, so nothing
+  // above it moves. Usually below the fold, so it loads lazily.
+  const restPic = r && !ahead && restDay(S) ? soft3dPanel('resting', 'py-rest-3d', { lazy: true }) : null;
   const stageKids = r
-    ? [streakChip, route, daysButton(), countDiv, beginBtn, changeP, captionP, onwardDiv]
+    ? [streakChip, route, daysButton(), countDiv, beginBtn, changeP, captionP, onwardDiv, restPic]
     : [streakChip, route, beginBtn, changeP, captionP, countDiv];
 
   const view = h('div', { class: 'py-today' },

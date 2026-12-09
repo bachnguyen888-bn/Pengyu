@@ -203,6 +203,20 @@ button:active.glass::before, button:active.glass-coral::before, button:active.gl
 /* "Gym Lover" and the dumbbells show only where Pengu is 120px tall or more (art.js fitGym sets .is-gym). */
 .py-gym { display: none; }
 .is-gym .py-gym { display: inline; }
+/* Soft-3D Pengu (soft3d.js): an approved render in a fixed box with a hand-drawn ink frame, portrait by
+   default and square for the cheer, so its raised flippers show whole. The picture fills the box (cover),
+   so it is cropped, never stretched; each picture's own crop keeps Pengu's face and feet in the frame.
+   The 120px rule holds: head to feet, Pengu is 92.5 to 94.5% of each shown render's height, and every
+   placement is at least 140px tall (135px inside the frame), so a soft-3D Pengu is never under 124px. Until the file
+   arrives, the frame shows the render's own pastel. */
+.py-3d { position: relative; flex: none; margin: 0; aspect-ratio: 4 / 5; overflow: hidden; border: 2.5px solid var(--ink); border-radius: 18px 21px 17px 20px / 20px 17px 21px 18px; box-shadow: 3px 3px 0 var(--ink); user-select: none; -webkit-user-select: none; }
+/* The picture takes no pointer events, so a drag that starts on it still swipes the sheet closed (it would
+   otherwise start the browser's own image drag). */
+.py-3d-img { width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+.py-3d.is-celebrating { aspect-ratio: 1 / 1; background: linear-gradient(#FCE3D3, #F8DBD5); }
+.py-3d.is-celebrating .py-3d-img { object-position: 45.5% 50%; }
+.py-3d.is-resting { background: linear-gradient(#D8E1E8, #EDE2E2); }
+.py-3d.is-resting .py-3d-img { object-position: 51% 50%; }
 .py-eye { transform-box: fill-box; transform-origin: 50% 50%; }
 .py-flipper-l { transform-box: fill-box; transform-origin: 95% 10%; }
 .py-flipper-r { transform-box: fill-box; transform-origin: 5% 10%; }
@@ -444,6 +458,8 @@ html.is-splash .py-splash { display: grid; }
 /* "Look out the window": the quiet door to Pengu's window, with a full 44px target. */
 .py-window-btn { position: relative; display: inline-flex; align-items: center; gap: 8px; min-height: var(--tap); margin: 0; text-align: left; }
 .py-window-btn .icon { width: 18px; height: 18px; flex: none; color: var(--coral-on-stage); }
+/* A rest day: Pengu resting closes the stage, a still soft-3D picture under everything else. */
+.py-rest-3d { justify-self: center; width: 168px; margin: 10px 0 4px; }
 /* Short phones keep the same controls and readable type; only empty space and train height tighten. */
 @media (max-height: 720px) and (max-width: 430px) {
   .py-today { gap: 4px; }
@@ -500,6 +516,10 @@ dialog.py-sheet::backdrop { background: rgba(20, 18, 19, 0.42); }
 .py-reward-lines .num { font-variant-numeric: tabular-nums; }
 .py-reward-next { font-size: 0.9375rem; }
 .py-reward-ok { justify-self: start; min-width: 140px; }
+/* Nice, and beside it Pengu cheering in a 140px square (soft3d.js). The picture hangs 92px over the empty top of the bands,
+   so Nice keeps its place and the sheet keeps its height; it ends above the rising face. */
+.py-reward-act { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--s3); }
+.py-reward-3d { z-index: 1; height: 140px; margin: 0 3px -92px 0; }
 .py-reward-stamp { justify-self: start; width: 74px; height: 74px; transform: rotate(-8deg); }
 .py-reward-art { position: relative; height: 190px; margin: var(--s2) calc(-1 * var(--gutter)) 0; overflow: clip; }   /* the face sinks below the edge, clipped here so the sheet never scrolls 6px */
 .py-reward-bands { position: absolute; inset: 0; width: 100%; height: 100%; }
