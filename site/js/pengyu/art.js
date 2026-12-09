@@ -363,12 +363,25 @@ const DECALS = {
   'decal-bolt': '<path d="M156.5 73L145 88.5H152.4L148.6 99L160.6 83.2H153.2L156.8 73Z" fill="#FF6B4A" stroke="#C2391F" stroke-width=".8" stroke-linejoin="round"/>',
 };
 
-// A wheel: a true circle (so it can spin) with red spokes in their own group.
+// The engine's face, the same on both trains: Pengu's dot eyes (with his white shine when they are ink),
+// his blush and a small smile, drawn in the paint's own ink colour so it reads on every paint (cream on
+// navy and charcoal, ink on coral, sunny and pink). k scales it; (cx, cy) is the middle of the eyes.
+function trainFace(p, cx, cy, k) {
+  const ex = 6 * k, er = 2.7 * k;
+  const shine = p.ink === PEN ? [-1, 1].map((s) => `<circle cx="${r1(cx + s * ex - 0.8 * k)}" cy="${r1(cy - 1 * k)}" r="${r1(0.95 * k)}" fill="${WHITE}"/>`).join('') : '';
+  return `<g class="py-train-face">${[-1, 1].map((s) => `<circle cx="${r1(cx + s * ex)}" cy="${cy}" r="${r1(er)}" fill="${p.ink}"/>`).join('')}${shine}`
+    + `${cheek(r1(cx - 10.5 * k), r1(cy + 6 * k), 0.55 * k)}${cheek(r1(cx + 10.5 * k), r1(cy + 6 * k), 0.55 * k)}`
+    + `<path d="M${r1(cx - 3.1 * k)} ${r1(cy + 5.1 * k)}Q${cx} ${r1(cy + 8.5 * k)} ${r1(cx + 3.1 * k)} ${r1(cy + 5.1 * k)}" fill="none" stroke="${p.ink}" stroke-width="${r1(1.9 * k)}" stroke-linecap="round"/></g>`;
+}
+// A box with small top corners and big round bottom ones: the bathtub cab both engines share.
+const tub = (x, y, w, h, rt, rb) => `M${x + rt} ${y}H${x + w - rt}Q${x + w} ${y} ${x + w} ${y + rt}V${y + h - rb}Q${x + w} ${y + h} ${x + w - rb} ${y + h}H${x + rb}Q${x} ${y + h} ${x} ${y + h - rb}V${y + rt}Q${x} ${y} ${x + rt} ${y}Z`;
+
+// A wheel: a true circle (so it can spin) with red spokes in their own group and a Pengu-pink hub.
 const wheel = (cx, cy, r, rim) => `
   <g class="py-wheel">
     <circle cx="${cx}" cy="${cy}" r="${r}" fill="#232C40" stroke="${rim}" stroke-width="2.5"/>
     <g class="py-spokes"><path d="M${cx} ${cy - r + 3}V${cy + r - 3}M${cx - r + 3} ${cy}H${cx + r - 3}${r > 12 ? `M${cx - r * 0.6} ${cy - r * 0.6}L${cx + r * 0.6} ${cy + r * 0.6}M${cx + r * 0.6} ${cy - r * 0.6}L${cx - r * 0.6} ${cy + r * 0.6}` : ''}" stroke="#D9472C" stroke-width="2.6" stroke-linecap="round"/><circle cx="${cx}" cy="${cy - r + 4.5}" r="1.4" fill="#D9472C"/></g>
-    <circle cx="${cx}" cy="${cy}" r="${Math.max(3, r * 0.21)}" fill="${rim}"/>
+    <circle cx="${cx}" cy="${cy}" r="${r1(Math.max(3, r * 0.21))}" fill="${PINK}"/>
   </g>`;
 
 // The extra car: small and navy, carrying a wooden crate stamped with a fish.
@@ -386,17 +399,21 @@ const extraCar = (id) => `
   </g>`;
 
 // rider: Pengu in the cab window. night: the headlamp glows a little brighter (after 7pm).
+// The same character as the Today hero, in this train's own proportions and with its gradients and brass:
+// a bathtub cab, a fat round boiler with the face near its front, a short stack under a dome cap, and big
+// wheels with Pengu-pink hubs. Anchors kept from before: the picture (300 × 168, 412 wide with the car),
+// the cowcatcher's tip (288.4, 140), and every wheel standing on y 143.
 function trainMarkup(look, { rider = true, night = false } = {}) {
   const id = `tr${++uid}`;
   const p = PAINT_COLORS[look.paint] || NAVY;
   const acc = look.paint === 'coral' ? '#D9472C' : '#FF6B4A';   // coral trim; warm red on the coral engine
   const o = `stroke="${INK}" stroke-opacity=".75" stroke-width="2.3"`;   // the same weight as Pengu's outline
   const lamp = look.headlamp
-    ? `<path d="${softRect(236, 34, 20, 16, 4, { seed: 21 })}" fill="${p.hi}" ${o}/>
+    ? `<circle cx="252" cy="42" r="10" fill="${p.hi}" ${o}/>
        <g class="py-lamp"><path class="py-lamp-cone" d="M262 42L300 26V58Z" fill="#FFE08A" opacity="${night ? 0.42 : 0.26}"/>
        <circle cx="256" cy="42" r="17" fill="#FFE08A" opacity="${night ? 0.32 : 0.2}"/><circle cx="256" cy="42" r="10" fill="#FFE08A" opacity=".45"/>
        <circle cx="256" cy="42" r="6" fill="#FFE08A"/></g>`
-    : `<path d="${softRect(236, 34, 20, 16, 4, { seed: 21 })}" fill="${p.hi}" ${o}/><circle cx="256" cy="42" r="6" fill="#8A97B0" stroke="#5C6B8A" stroke-width="1.6"/>`;
+    : `<circle cx="252" cy="42" r="10" fill="${p.hi}" ${o}/><circle cx="256" cy="42" r="6" fill="#8A97B0" stroke="#5C6B8A" stroke-width="1.6"/>`;
   return `
     <defs>
       <linearGradient id="${id}-boiler" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${p.hi}"/><stop offset=".45" stop-color="${p.body}"/><stop offset="1" stop-color="${p.lo}"/></linearGradient>
@@ -405,32 +422,34 @@ function trainMarkup(look, { rider = true, night = false } = {}) {
     </defs>
     <g class="py-steam" fill="#EDE8EE"><circle class="py-puff" cx="214" cy="2" r="6"/><circle class="py-puff" cx="200" cy="-2" r="4.6"/><circle class="py-puff" cx="188" cy="-5" r="3.4"/></g>
     ${look.car ? extraCar(id) : ''}
-    <rect x="38" y="104" width="222" height="12" rx="3" fill="#161C2A"/>
-    <path d="${softRect(94, 97, 158, 9, 3, { seed: 2 })}" fill="${p.rim}"/>
-    <path d="${softRect(96, 52, 150, 48, 22, { seed: 3, amp: 0.7 })}" fill="url(#${id}-boiler)" ${o}/>
-    <path d="M110 59.5Q170 56 230 59" fill="none" stroke="#FFFFFF" stroke-opacity=".28" stroke-width="3" stroke-linecap="round"/>
-    <path d="M128.4 52.6L128 99.6M170.6 52.4L170.2 99.8M212.4 52.8L212.8 99.4" stroke="${p.lo}" stroke-width="5.4"/>
-    <path d="M104 70.6Q171 69.2 238 70.4" fill="none" stroke="#E9A825" stroke-width="2.4" stroke-linecap="round"/>
+    <rect x="38" y="104" width="222" height="12" rx="6" fill="#161C2A"/>
+    <path d="${softRect(94, 97, 158, 9, 4.5, { seed: 2 })}" fill="${p.rim}"/>
+    <path d="${softRect(96, 46, 154, 54, 27, { seed: 3, amp: 0.7 })}" fill="url(#${id}-boiler)" ${o}/>
+    <path d="M110 53.5Q170 50 230 53" fill="none" stroke="#FFFFFF" stroke-opacity=".28" stroke-width="3" stroke-linecap="round"/>
+    <path d="M128.4 46.6L128 99.6M170.6 46.4L170.2 99.8" stroke="${p.lo}" stroke-width="5.4"/>
+    <path d="M104 70.6Q150 69.8 186 70.4" fill="none" stroke="#E9A825" stroke-width="2.4" stroke-linecap="round"/>
     ${look.decal && DECALS[look.decal] ? DECALS[look.decal] : ''}
-    <path d="${softRect(236, 50, 20, 52, 9, { seed: 4 })}" fill="${p.lo}" ${o}/>
-    <path d="${softRect(206, 28, 18, 28, 2, { seed: 5, amp: 0.4 })}" fill="${p.body}" ${o}/>
-    <path d="M196.4 16.2H233.6L225 32.2H205.2Z" fill="${p.hi}" stroke="${INK}" stroke-opacity=".75" stroke-width="2.3" stroke-linejoin="round"/>
-    <path d="${softRect(193, 10, 44, 8, 4, { seed: 6, amp: 0.4 })}" fill="${acc}" ${o}/>
-    <path d="${softRect(160, 36, 26, 20, 11, { seed: 7, amp: 0.4 })}" fill="${p.hi}" ${o}/><circle cx="173" cy="36" r="3.4" fill="${p.rim}"/>
-    <path d="M133 46h18M134 46v12M150 46v12" stroke="${p.rim}" stroke-width="2.5" stroke-linecap="round" fill="none"/>
-    <path d="M136 59C136 51 139 48 142 48C145 48 148 51 148 59Z" fill="#E9A825"/><circle cx="142" cy="46" r="1.8" fill="#E9A825"/>
+    ${trainFace(p, 212, 66, 1.6)}
+    <path d="${softRect(234, 48, 22, 54, 11, { seed: 4 })}" fill="${p.lo}" ${o}/>
+    <path d="${softRect(203, 30, 24, 22, 10, { seed: 5, amp: 0.4 })}" fill="${p.body}" ${o}/>
+    <path d="M196 26Q196 10 215 10Q234 10 234 26Q234 31 229 31H201Q196 31 196 26Z" fill="${p.hi}" stroke="${INK}" stroke-opacity=".75" stroke-width="2.3" stroke-linejoin="round"/>
+    <path d="M203.5 18Q208 13.6 214.5 13" fill="none" stroke="#FFFFFF" stroke-opacity=".35" stroke-width="2.4" stroke-linecap="round"/>
+    <path d="${softRect(197, 24, 36, 8, 4, { seed: 6, amp: 0.4 })}" fill="${acc}" ${o}/>
+    <path d="${softRect(160, 30, 26, 20, 11, { seed: 7, amp: 0.4 })}" fill="${p.hi}" ${o}/><circle cx="173" cy="30" r="3.4" fill="${p.rim}"/>
+    <path d="M133 40h18M134 40v12M150 40v12" stroke="${p.rim}" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+    <path d="M136 53C136 45 139 42 142 42C145 42 148 45 148 53Z" fill="#E9A825"/><circle cx="142" cy="40" r="1.8" fill="#E9A825"/>
     ${lamp}
-    <path d="M250 106L288.4 140H250.4Z" fill="${acc}" stroke="${INK}" stroke-opacity=".75" stroke-width="2.3" stroke-linejoin="round"/>
+    <path d="M250 106.6Q252.4 105.2 254.2 107.2L288.4 140H250.4Z" fill="${acc}" stroke="${INK}" stroke-opacity=".75" stroke-width="2.3" stroke-linejoin="round"/>
     <path d="M256 112.4V139.6M264 119.2V139.6M272 126.4V139.6M280 133V139.6" stroke="${p.rim}" stroke-width="2.2" stroke-linecap="round"/>
-    <path d="${softRect(12, 4, 92, 102, 7, { seed: 8, amp: 0.7 })}" fill="url(#${id}-cab)" ${o}/>
+    <path d="${tub(12, 4, 92, 102, 7, 22)}" fill="url(#${id}-cab)" ${o}/>
     <path d="${softRect(22, 12, 72, 70, 10, { seed: 9, amp: 0.6 })}" fill="${night ? '#0F131C' : '#A8D8EA'}" ${o}/>
     ${rider ? `<g class="py-rider"><g transform="translate(21.7 19.7) scale(0.363)">${penguMarkup(look, { pose: 'cab' })}</g></g>` : ''}
-    <path d="${softRect(12, 80, 92, 26, 5, { seed: 10, amp: 0.5 })}" fill="${p.lo}" ${o}/>
-    <path d="${softRect(21, 86, 74, 14, 3, { seed: 11, amp: 0.5 })}" fill="${acc}"/>
+    <path d="${tub(12, 80, 92, 26, 4, 22)}" fill="${p.lo}" ${o}/>
+    <path d="${softRect(22, 86, 72, 12, 6, { seed: 11, amp: 0.5 })}" fill="${acc}"/>
     <path d="${softRect(4, -4, 108, 12, 6, { seed: 12, amp: 0.5 })}" fill="${acc}" ${o}/>
-    <path d="M60 128H202" stroke="${p.rim}" stroke-width="4" stroke-linecap="round"/>
-    ${wheel(60, 128, 14, p.rim)}${wheel(118, 124, 19, p.rim)}${wheel(160, 124, 19, p.rim)}${wheel(202, 124, 19, p.rim)}${wheel(242, 131, 11, p.rim)}
-    <path class="py-rod" d="M118 124L202 124" stroke="#AEB8CC" stroke-width="3" stroke-linecap="round" opacity=".9"/>`;
+    <path d="M58 127H206" stroke="${p.rim}" stroke-width="4" stroke-linecap="round"/>
+    ${wheel(58, 127, 16, p.rim)}${wheel(114, 122, 21, p.rim)}${wheel(160, 122, 21, p.rim)}${wheel(206, 122, 21, p.rim)}${wheel(244, 131, 12, p.rim)}
+    <path class="py-rod" d="M114 122L206 122" stroke="#AEB8CC" stroke-width="3" stroke-linecap="round" opacity=".9"/>`;
 }
 
 export function trainFigure(look, { cls = '', rider = true, night = false } = {}) {
@@ -444,13 +463,15 @@ export function trainFigure(look, { cls = '', rider = true, night = false } = {}
 // line: ink outlines at 3.6, the weight of his flippers and shirt, and flat paint (no gradients, no shine).
 // It is only as long as Pengu is wide plus a short boiler, so the week gets the rail. Pengu is drawn first; the
 // cab wall covers his lower body (the shirt's hem tucks in under "Lover") and the wheels stand on the rail
-// at y 232. Paint, decal, headlamp and the extra car are the same upgrades as on the big train.
+// at y 232. Paint, decal, headlamp and the extra car are the same upgrades as on the big train, and it is
+// the same character: a bathtub cab, a fat round boiler wearing the face, a short stack under a dome cap,
+// big wheels with Pengu-pink hubs. The decal sits between the first two wheels, where nothing covers it.
 const HERO_LINE = `${LINE} stroke-width="3.6"`;
 const heroWheel = (cx, cy, r, rim) => `
   <g class="py-wheel">
     <circle cx="${cx}" cy="${cy}" r="${r}" fill="#232C40" ${HERO_LINE}/>
     <g class="py-spokes"><path d="M${cx} ${cy - r + 3.6}V${cy + r - 3.6}M${cx - r + 3.6} ${cy}H${cx + r - 3.6}" stroke="#D9472C" stroke-width="2.4" stroke-linecap="round"/></g>
-    <circle cx="${cx}" cy="${cy}" r="${r > 8 ? 2.8 : 2.2}" fill="${rim}"/>
+    <circle cx="${cx}" cy="${cy}" r="${r > 8 ? 2.8 : 2.2}" fill="${PINK}"/>
   </g>`;
 // The extra car: a short navy wagon close-coupled behind the cab (its front tucks behind the cab wall),
 // carrying the wooden crate stamped with a fish.
@@ -472,25 +493,25 @@ function heroTrain(look, { night = false } = {}) {
        <circle cx="204" cy="190" r="9" fill="#FFE08A" opacity="${night ? 0.32 : 0.2}"/><circle cx="204" cy="190" r="3.4" fill="#FFE08A"/></g>`
     : `<circle cx="204" cy="190" r="2.8" fill="#8A97B0"/>`;
   return `
-    <g class="py-steam" fill="#EDE8EE"><circle class="py-puff" cx="196" cy="154" r="4.6"/><circle class="py-puff" cx="203" cy="147" r="3.6"/><circle class="py-puff" cx="208" cy="141" r="2.6"/></g>
+    <g class="py-steam" fill="#EDE8EE"><circle class="py-puff" cx="184" cy="150" r="6"/><circle class="py-puff" cx="192" cy="142" r="4.6"/><circle class="py-puff" cx="198" cy="135" r="3.4"/></g>
     ${look.car ? heroCar() : ''}
-    <path d="${softRect(6, 192, 172, 34, 7, { seed: 8, amp: 0.6 })}" fill="${p.cab}" ${HERO_LINE}/>
-    <path d="${softRect(18, 201, 148, 15, 5, { seed: 10, amp: 0.4 })}" fill="${p.lo}"/>
-    ${look.decal && DECALS[look.decal] ? `<g transform="translate(92 208.5) scale(0.8) translate(-152 -86)">${DECALS[look.decal]}</g>` : ''}
-    <path d="${softRect(2, 186, 180, 9, 4.5, { seed: 12, amp: 0.4 })}" fill="${acc}" ${HERO_LINE}/>
-    <path d="${softRect(170, 198, 26, 26, 9, { seed: 3, amp: 0.5 })}" fill="${p.body}" ${HERO_LINE}/>
-    <path d="M182.6 199.6V222.4" stroke="#E9A825" stroke-width="2.4" stroke-linecap="round"/>
-    <path d="${softRect(190, 195, 11, 31, 4, { seed: 4, amp: 0.4 })}" fill="${p.lo}" ${HERO_LINE}/>
-    <path d="${softRect(180, 177, 12, 22, 2, { seed: 5, amp: 0.3 })}" fill="${p.body}" ${HERO_LINE}/>
-    <path d="M174.6 167.4H197.4L193 178.2H179Z" fill="${p.hi}" ${HERO_LINE}/>
-    <path d="${softRect(172.5, 162, 27, 7, 3.5, { seed: 6, amp: 0.3 })}" fill="${acc}" ${HERO_LINE}/>
-    <path d="${softRect(195, 185, 10, 10, 3, { seed: 21, amp: 0.3 })}" fill="${p.hi}" ${HERO_LINE}/>
+    <path d="${softRect(6, 189, 160, 39, 19, { seed: 8, amp: 0.6 })}" fill="${p.cab}" ${HERO_LINE}/>
+    <path d="${softRect(20, 199, 132, 17, 8.5, { seed: 10, amp: 0.4 })}" fill="${p.lo}"/>
+    ${look.decal && DECALS[look.decal] ? `<g transform="translate(64 204) scale(0.72) translate(-152 -86)">${DECALS[look.decal]}</g>` : ''}
+    <path d="${softRect(152, 189, 50, 39, 19.5, { seed: 3, amp: 0.5 })}" fill="${p.body}" ${HERO_LINE}/>
+    <path d="M162 191.4V226" stroke="#E9A825" stroke-width="2.4" stroke-linecap="round"/>
+    ${trainFace(p, 183.5, 202.5, 1)}
+    <path d="${softRect(2, 186, 180, 10, 5, { seed: 12, amp: 0.4 })}" fill="${acc}" ${HERO_LINE}/>
+    <path d="${softRect(174, 174, 18, 15, 7, { seed: 5, amp: 0.3 })}" fill="${p.body}" ${HERO_LINE}/>
+    <path d="M169 171Q169 159.5 183 159.5Q197 159.5 197 171Q197 175.5 193 175.5H173Q169 175.5 169 171Z" fill="${p.hi}" ${HERO_LINE}/>
+    <path d="${softRect(170, 171.5, 26, 6, 3, { seed: 6, amp: 0.3 })}" fill="${acc}" ${HERO_LINE}/>
+    <circle cx="200.5" cy="190" r="6.5" fill="${p.hi}" ${HERO_LINE}/>
     ${lens}
-    <rect x="10" y="218" width="196" height="13" rx="3" fill="#161C2A"/>
-    <path d="M199 210L216.5 230.6H199Z" fill="${acc}" ${HERO_LINE}/>
-    <path d="M203.4 216.2V229.2M207.6 221.2V229.2M211.8 226.2V229.2" stroke="${p.rim}" stroke-width="1.8" stroke-linecap="round"/>
-    ${heroWheel(38, 222, 10, p.rim)}${heroWheel(90, 222, 10, p.rim)}${heroWheel(142, 222, 10, p.rim)}${heroWheel(184, 225, 7, p.rim)}
-    <path class="py-rod" d="M38 222H142" stroke="#AEB8CC" stroke-width="3" stroke-linecap="round" opacity=".9"/>`;
+    <rect x="12" y="219" width="192" height="12" rx="6" fill="#161C2A"/>
+    <path d="M199 210.6Q200.8 209.4 202.2 211.2L216.5 230.6H199Z" fill="${acc}" ${HERO_LINE}/>
+    <path d="M203.4 216.6V229.2M207.6 221.6V229.2M211.8 226.6V229.2" stroke="${p.rim}" stroke-width="1.8" stroke-linecap="round"/>
+    ${heroWheel(38, 219.5, 12.5, p.rim)}${heroWheel(90, 219.5, 12.5, p.rim)}${heroWheel(140, 219.5, 12.5, p.rim)}${heroWheel(186, 224, 8, p.rim)}
+    <path class="py-rod" d="M38 219.5H140" stroke="#AEB8CC" stroke-width="3" stroke-linecap="round" opacity=".9"/>`;
 }
 
 // Width ÷ height, and where the front (the cowcatcher's tip) sits across the width: the route stops the
