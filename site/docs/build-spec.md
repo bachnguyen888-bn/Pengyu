@@ -122,6 +122,7 @@ If a surface isn't interactive, it isn't glass.
 | `--splash` | `#F2541B` | Splash ground. White wordmark only, large text |
 | `--sun` / `--sun-2` / `--sun-3` | `#FFCE3A` / `#FFE07A` / `#FF9A52` | The Headspace-style sunny card bands. Charcoal text on sun is 10:1 |
 | `--pengu-hi` / `--pengu` / `--pengu-shade` / `--pengu-edge` | `#FDE6F3` / `#F7BFDF` / `#E99BCB` / `#D9779F` | Pengu's glossy pink |
+| `--pengu-orange` | `#FF9B4F` | Pengu's beak and feet (Bach's pick, Dec 8 2026; `ORANGE` in art.js) |
 | `--belly` / `--belly-glow` | `#FFFFFF` / `#FFF0F8` | Glowing belly |
 | `--eye` / `--beak` / `--blush` | `#6E3424` / `#A8622F` / `#F27FA8` at 45% | Dot eyes, beak, cheeks |
 | `--base` / `--base-hi` / `--base-lo` | `#8A4E22` / `#B8763A` / `#5E3414` | The lamp's warm brown base |
@@ -220,7 +221,7 @@ Stock-perfect geometry is what makes an app look AI-made. Avoid it on purpose:
 - **small pink flippers** tucked at the sides;
 - faint blush.
 
-**Never:** cat ears, whiskers, a black-and-white penguin, or orange beak or feet. Pengu has no visible feet in the lamp pose and tiny pink feet when standing.
+**Never:** cat ears, whiskers or a black-and-white penguin. (Dec 8 2026: Bach picked an orange beak and orange feet, `--pengu-orange`, which lifts the earlier no-orange rule.) Pengu has no visible feet in the lamp pose.
 
 **Reference:** if Bach has added `site/img/pengu-lamp.png`, match it: the egg body, the glow, the wide dot eyes and the brown base. Otherwise use this description and the gradients in `prototypes/pengyu-home/index.html` (`#pg-body` and `#pg-belly`).
 

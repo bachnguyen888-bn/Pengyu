@@ -48,6 +48,7 @@
   --pengu: #F7BFDF;
   --pengu-shade: #E99BCB;
   --pengu-edge: #D9779F;
+  --pengu-orange: #FF9B4F;  /* Pengu's beak and feet (art.js ORANGE); the character sheets' orange */
   --base: #8A4E22;
   --base-hi: #B8763A;
   --base-lo: #5E3414;
@@ -310,8 +311,8 @@ html.is-splash .py-splash { display: grid; }
    station). The picture is --th tall and --tw wide, and the engine's nose is --front from its left edge, so
    the nose stops on the station the train has reached. The engine is only as long as Pengu is wide plus a
    short boiler, and the route bleeds into the stage's side padding, so the week gets the rest of the rail
-   (--span: everything right of the nose). Pengu's body is 97% of --th, so the shirt shows wherever --th is
-   124px or more. The rail is drawn over the train's wheels and the stations over both, so the stops the
+   (--span: everything right of the nose). Pengu's body is 98% of --th, so the shirt shows wherever --th is
+   123px or more, and every --th here is at least 4px clear of that line (the shirt never shows by a hair). The rail is drawn over the train's wheels and the stations over both, so the stops the
    train has passed, and the pink rail it has travelled, stay in view. */
 .py-route-wrap {
   --th: 127px; --tw: calc(var(--th) * 1.1579); --front: calc(var(--tw) * 0.9841);

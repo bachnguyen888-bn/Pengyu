@@ -100,7 +100,7 @@ test('each picture has one place: resting closes a rest day, cheering sits besid
 test('Pengu stays the SVG drawing wherever it works, and a soft-3D Pengu is never under 120px', () => {
   assert.equal(GYM_MIN_PX, 120);
   const kept = {
-    'js/pengyu/route.js': ['heroFigure(look, { night: night() })', "penguFigure(S.lookWith(f.item.id), { pose: 'bust' })", "gear ? penguFigure(S.lookWith(g.item.id), { pose: 'bust' }) : trainFigure(S.lookWith(g.item.id), { rider: false })",
+    'js/pengyu/route.js': ['heroFigure(look, { night: night() })', "penguFigure(S.lookWith(f.item.id), { pose: 'goal' })", "gear ? penguFigure(S.lookWith(g.item.id), { pose: 'goal' }) : trainFigure(S.lookWith(g.item.id), { rider: false })",
       "h('div', { class: 'py-reward-face' }, faceArt())", "penguFigure(look, { pose: 'bust' })", "penguFigure(S.look(), { cls: 'py-toast-art', pose: 'bust' })"],
     'js/pengyu/window.js': ["penguFigure(look, { cls: 'py-win-pengu', pose: 'bust', mood: 'rest' })"],
     'js/pengyu/shop.js': ["sceneFigure(shown, 'py-scene', { night: night() })", "penguFigure(S.lookWith(item.id, look), { cls: 'py-next-pengu', pose: 'stand' })"],

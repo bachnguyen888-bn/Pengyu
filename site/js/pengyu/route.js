@@ -116,7 +116,7 @@ function firstGoalCard() {
   const f = S.firstGoal ? S.firstGoal() : null;
   if (!f) return null;
   return h('div', { class: 'py-first-goal' },
-    h('div', { class: 'py-first-goal-pic', 'aria-hidden': 'true' }, penguFigure(S.lookWith(f.item.id), { pose: 'bust' })),
+    h('div', { class: 'py-first-goal-pic', 'aria-hidden': 'true' }, penguFigure(S.lookWith(f.item.id), { pose: 'goal' })),
     h('p', {},
       h('strong', {}, `First goal: Pengu’s ${f.item.name.toLowerCase()}`), ' ',
       h('span', {}, `${f.price} Fish. A full week of ${f.smallest} planned workouts earns ${f.earns}.`)));
@@ -383,7 +383,7 @@ function goalBlock(close, before = null) {
   const g = S.nextGoal();
   if (!g) return h('p', { class: 'py-reward-next' }, 'Pengu has every upgrade. ', h('button', { class: 'link', type: 'button', onclick: () => { close(true); refs.onShop(); } }, 'See Pengu'));
   const gear = S.GEAR.some((x) => x.id === g.item.id);
-  const art = gear ? penguFigure(S.lookWith(g.item.id), { pose: 'bust' }) : trainFigure(S.lookWith(g.item.id), { rider: false });
+  const art = gear ? penguFigure(S.lookWith(g.item.id), { pose: 'goal' }) : trainFigure(S.lookWith(g.item.id), { rider: false });
   return h('div', { class: 'py-reward-goal' },
     h('div', { class: `py-reward-goal-pic${gear ? '' : ' is-train'}`, 'aria-hidden': 'true' }, art),
     h('div', { class: 'py-reward-goal-text' },
