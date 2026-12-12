@@ -148,7 +148,7 @@ button:active.glass::before, button:active.glass-coral::before, button:active.gl
 /* Every other button and tab answers a press the same way: a small squash in 120ms, back in about 200ms. */
 .btn, .tabbar-btn, .py-swatch { transition: transform 200ms var(--ease-out); }
 .btn:active:not(:disabled):not([aria-disabled="true"]), .tabbar-btn:active, .py-swatch:active { transform: scale(0.97); transition: transform 120ms var(--ease-out); }
-.link:active { color: var(--coral-ink); }
+.link:active { text-decoration-thickness: 3px; }   /* a press keeps the link's colour (coral read 3.6:1 on the yellow sheets) */
 
 /* ---------- 5. Components ---------- */
 .btn {
@@ -165,7 +165,7 @@ button:active.glass::before, button:active.glass-coral::before, button:active.gl
 .btn-block { width: 100%; }
 .btn .icon { width: 18px; height: 18px; }
 .link { min-height: var(--tap); padding: 0; border: 0; background: none; color: var(--ink); font: inherit; font-weight: 600; text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 3px; }
-.link:hover { color: var(--coral-ink); }
+.link:hover { text-decoration-thickness: 3px; }    /* so does hover: the underline thickens, the ink stays */
 .chip {
   display: inline-flex; align-items: center; justify-content: center; gap: 6px;
   min-height: var(--tap); padding: 6px 16px; border-radius: 16px; font-weight: 600; color: var(--ink);

@@ -89,7 +89,9 @@ function normalize(saved) {
   const base = fresh();
   const out = {};
   for (const k of Object.keys(base)) out[k] = k in saved ? saved[k] : base[k];
-  out.fish = { ...base.fish, ...(isObj(saved.fish) ? saved.fish : {}) };
+  // Fish that are missing are left missing here, so the repair counts them again from the log (a 0
+  // default would read as a real balance and quietly lose them).
+  out.fish = isObj(saved.fish) ? { balance: saved.fish.balance, lifetime: saved.fish.lifetime } : {};
   out.wear = { ...base.wear, ...(isObj(saved.wear) ? saved.wear : {}) };
   // Older versions accepted malformed hat values in a restore. Keep the progress, drop only that value.
   if (out.wear.hat !== null && typeof out.wear.hat !== 'string') out.wear.hat = null;
@@ -100,21 +102,126 @@ function normalize(saved) {
   out.tipSeen = out.tipSeen === true;
   return out;
 }
+// A save cut short (a write that stopped, a full disk) is not lost: the longest readable start of it is
+// kept, closed off where it stopped. Everything written before the cut survives; null if nothing does.
+function salvage(text) {
+  const stack = []; const points = []; let inString = false; let escaped = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (inString) {
+      if (escaped) escaped = false;
+      else if (c === '\\') escaped = true;
+      else if (c === '"') { inString = false; points.push([i + 1, stack.join('')]); }
+    } else if (c === '"') inString = true;
+    else if (c === '{' || c === '[') stack.push(c === '{' ? '}' : ']');
+    else if (c === '}' || c === ']') { stack.pop(); points.push([i + 1, stack.join('')]); }
+    else if (/[\dleE]/.test(c) && !/[\w.+-]/.test(text[i + 1] || '')) points.push([i + 1, stack.join('')]);
+  }
+  for (let k = points.length - 1; k >= Math.max(0, points.length - 400); k--) {
+    const [at, open] = points[k];
+    try {
+      const out = JSON.parse(text.slice(0, at) + [...open].reverse().join(''));
+      if (isObj(out)) return out;
+    } catch { /* a key without its value: try the point before */ }
+  }
+  return null;
+}
+// A damaged save keeps every logged workout and every Fish it can account for. Each part is checked on
+// its own, so one bad value never costs the rest: a broken log entry stays a logged day; a plan keeps its
+// readable days (and the days logged for it); Fish that are not whole numbers are counted again from the
+// log (10 a planned workout, 15 a comeback, 25 a full week) less what was bought; a full week's bonus is
+// always on record as paid, so it can never be paid twice.
+function repair(out) {
+  const day = (s) => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s) && dayKey(parseKey(s)) === s;
+  const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  const log = {};
+  for (const [d, l] of Object.entries(out.log)) {
+    if (!day(d)) continue;
+    const good = isObj(l) && ['planned', 'extra'].includes(l.kind) && (l.comeback === undefined || day(l.comeback))
+      && (l.extra === undefined || EXTRAS.some((x) => x.id === l.extra)) && (l.at === undefined || typeof l.at === 'string');
+    if (good) { log[d] = l; continue; }
+    const entry = isObj(l) ? { ...l } : {};
+    if (!['planned', 'extra'].includes(entry.kind)) entry.kind = '';
+    if (entry.comeback !== undefined && !day(entry.comeback)) delete entry.comeback;
+    if (entry.extra !== undefined && !EXTRAS.some((x) => x.id === entry.extra)) delete entry.extra;
+    if (entry.at !== undefined && typeof entry.at !== 'string') delete entry.at;
+    log[d] = entry;
+  }
+  const plans = {};
+  for (const [monday, p] of Object.entries(out.plans)) {
+    if (!day(monday) || weekStart(monday) !== monday || !isObj(p)) continue;
+    const week = weekDays(monday);
+    const listed = Array.isArray(p.days) ? p.days.filter((d) => week.includes(d)) : [];
+    const planned = week.filter((d) => log[d] && log[d].kind === 'planned');
+    const days = [...new Set([...listed, ...planned])].sort();
+    if (!TARGETS.includes(days.length)) continue;
+    const fixed = { ...p };
+    if (!(Array.isArray(p.days) && p.days.length === days.length && new Set(p.days).size === days.length && p.days.every((d) => days.includes(d)))) fixed.days = days;
+    if (p.target !== days.length) fixed.target = days.length;
+    if (!TIME.test(String(p.time))) fixed.time = '07:00';
+    if (!isText(p.window, 40)) fixed.window = 'before class';
+    if (!isText(p.place, 60)) fixed.place = 'at the gym';
+    if (!Array.isArray(p.moves) || !p.moves.every((m) => isObj(m) && day(m.from) && day(m.to))) fixed.moves = Array.isArray(p.moves) ? p.moves.filter((m) => isObj(m) && day(m.from) && day(m.to)) : [];
+    if (p.icsSeq !== undefined && !(Number.isSafeInteger(p.icsSeq) && p.icsSeq >= 0)) delete fixed.icsSeq;
+    if (p.createdAt !== undefined && typeof p.createdAt !== 'string') delete fixed.createdAt;
+    plans[monday] = same(fixed, p) ? p : fixed;
+  }
+  // A log entry that lost its kind is a planned workout on a planned day, and an extra ride otherwise.
+  for (const [d, l] of Object.entries(log)) if (!l.kind) l.kind = (plans[weekStart(d)] || { days: [] }).days.includes(d) ? 'planned' : 'extra';
+  const mondays = (list) => [...new Set(list.filter((m) => day(m) && weekStart(m) === m))];
+  const hit = Object.keys(plans).sort().filter((m) => plans[m].days.every((d) => log[d]));
+  let extras = out.extras.filter((x, i, all) => isObj(x) && EXTRAS.some((e) => e.id === x.id) && day(x.earnedOn) && all.findIndex((y) => isObj(y) && y.id === x.id) === i);
+  for (const [d, l] of Object.entries(log)) if (l.extra && !extras.some((x) => x.id === l.extra)) extras.push({ id: l.extra, earnedOn: d });
+  const order = (x) => EXTRAS.findIndex((e) => e.id === x.id);
+  extras = [...extras].sort((a, b) => order(a) - order(b));
+  if (same(extras, out.extras)) extras = out.extras;
+  const owned = {};
+  for (const [id, o] of Object.entries(out.owned)) {
+    const u = [...GEAR, ...TRAIN].find((x) => x.id === id);
+    if (!u) continue;
+    owned[id] = isObj(o) && typeof o.at === 'string' && o.price === u.price ? o : { at: isObj(o) && typeof o.at === 'string' ? o.at : String(out.createdAt), price: u.price };
+  }
+  const weekBonusPaid = mondays([...out.weekBonusPaid, ...hit]);
+  const whole = (n) => Number.isSafeInteger(n) && n >= 0;
+  let fish = out.fish;
+  if (!whole(fish.balance) || !whole(fish.lifetime) || fish.balance > fish.lifetime) {
+    const logs = Object.values(log);
+    const lifetime = logs.filter((l) => l.kind === 'planned').length * FISH.station + logs.filter((l) => l.comeback).length * FISH.comeback + weekBonusPaid.length * FISH.weekBonus;
+    const spent = Object.values(owned).reduce((s, o) => s + o.price, 0);
+    fish = { balance: Math.max(0, lifetime - spent), lifetime };
+  }
+  const wear = { ...out.wear };
+  if (wear.decal !== null && typeof wear.decal !== 'string') wear.decal = null;
+  for (const k of ['scarf', 'backpack', 'outfit']) if (typeof wear[k] !== 'boolean') wear[k] = false;
+  const events = out.events.filter((e) => isObj(e) && typeof e.type === 'string' && typeof e.at === 'string');
+  const coversAnnounced = mondays(out.coversAnnounced);
+  return {
+    ...out, v: 1, createdAt: typeof out.createdAt === 'string' ? out.createdAt : now().toISOString(), log, plans, fish,
+    weekBonusPaid: same(weekBonusPaid, out.weekBonusPaid) ? out.weekBonusPaid : weekBonusPaid, extras, owned, wear,
+    coversAnnounced: same(coversAnnounced, out.coversAnnounced) ? out.coversAnnounced : coversAnnounced,
+    events: events.length === out.events.length ? out.events : events,
+  };
+}
 function load() {
   canSave = probe();
   if (!canSave) return fresh();
-  try {
-    const saved = JSON.parse(localStorage.getItem(KEY) || 'null');
-    if (!isObj(saved) || saved.v !== 1) return fresh();
-    return normalize(saved);
-  } catch { return fresh(); }
+  let text = null;
+  try { text = localStorage.getItem(KEY); } catch { return fresh(); }
+  if (!text) return fresh();
+  let saved;
+  try { saved = JSON.parse(text); } catch { saved = salvage(text); }
+  if (!isObj(saved)) return fresh();
+  // A save written by a newer Pengyu is shown but never written over by this older copy.
+  if (typeof saved.v === 'number' && saved.v > 1) canSave = false;
+  try { return repair(normalize(saved)); } catch { return fresh(); }
 }
 function save() {
   if (!canSave) return false;
   try { localStorage.setItem(KEY, JSON.stringify(state)); return true; } catch { canSave = false; return false; }
 }
 
-export let state = load();
+// The save is read at the end of this file, once every rule the repair uses is defined.
+export let state;
 export const storageOk = () => canSave;
 
 const listeners = new Set();
@@ -700,7 +807,7 @@ export function checkBackup(input) {
   if (!isObj(d) || !('v' in d)) return { ok: false, error: BACKUP_ERRORS.notBackup };
   if (d.v !== 1) return { ok: false, error: BACKUP_ERRORS.version };
   if (!shapeOk(d)) return { ok: false, error: BACKUP_ERRORS.damaged };
-  return { ok: true, data: normalize(d), summary: { weeks: Object.keys(d.plans).length, fish: d.fish.balance } };
+  return { ok: true, data: repair(normalize(d)), summary: { weeks: Object.keys(d.plans).length, fish: d.fish.balance } };
 }
 
 // Replaces everything saved here with a good backup.
@@ -741,3 +848,6 @@ export function reset() {
   for (const fn of listeners) fn({ type: 'reset', saved: canSave });
   return true;
 }
+
+// Read the save (see load and repair above).
+state = load();
