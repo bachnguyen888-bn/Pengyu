@@ -78,9 +78,12 @@ function fresh() {
   };
 }
 
+// This page's storage, taken once: a page keeps the same storage all its life, and where site data is
+// blocked, even reading it can throw (then there is none, and nothing is saved).
+const store = (() => { try { return globalThis.localStorage; } catch { return null; } })();
 let canSave = true;
 function probe() {
-  try { localStorage.setItem('pengyu.probe', '1'); localStorage.removeItem('pengyu.probe'); return true; } catch { return false; }
+  try { store.setItem('pengyu.probe', '1'); store.removeItem('pengyu.probe'); return true; } catch { return false; }
 }
 const isObj = (o) => o !== null && typeof o === 'object' && !Array.isArray(o);
 // Saved data (or a backup) laid over a fresh state: known keys only, every list a list, retired paints
@@ -158,7 +161,7 @@ function repair(out) {
     const fixed = { ...p };
     if (!(Array.isArray(p.days) && p.days.length === days.length && new Set(p.days).size === days.length && p.days.every((d) => days.includes(d)))) fixed.days = days;
     if (p.target !== days.length) fixed.target = days.length;
-    if (!TIME.test(String(p.time))) fixed.time = '07:00';
+    if (!(typeof p.time === 'string' && TIME.test(p.time))) fixed.time = '07:00';
     if (!isText(p.window, 40)) fixed.window = 'before class';
     if (!isText(p.place, 60)) fixed.place = 'at the gym';
     if (!Array.isArray(p.moves) || !p.moves.every((m) => isObj(m) && day(m.from) && day(m.to))) fixed.moves = Array.isArray(p.moves) ? p.moves.filter((m) => isObj(m) && day(m.from) && day(m.to)) : [];
@@ -181,12 +184,15 @@ function repair(out) {
     if (!u) continue;
     owned[id] = isObj(o) && typeof o.at === 'string' && o.price === u.price ? o : { at: isObj(o) && typeof o.at === 'string' ? o.at : String(out.createdAt), price: u.price };
   }
-  const weekBonusPaid = mondays([...out.weekBonusPaid, ...hit]);
+  // Only a hit week is on record as paid: a week marked paid before it was hit would never pay its bonus,
+  // and would count 25 Fish nobody earned if the Fish were counted again.
+  const weekBonusPaid = mondays([...out.weekBonusPaid.filter((m) => hit.includes(m)), ...hit]);
   const whole = (n) => Number.isSafeInteger(n) && n >= 0;
   let fish = out.fish;
   if (!whole(fish.balance) || !whole(fish.lifetime) || fish.balance > fish.lifetime) {
-    const logs = Object.values(log);
-    const lifetime = logs.filter((l) => l.kind === 'planned').length * FISH.station + logs.filter((l) => l.comeback).length * FISH.comeback + weekBonusPaid.length * FISH.weekBonus;
+    const planned = Object.values(log).filter((l) => l.kind === 'planned');
+    const comebacks = new Set(planned.map((l) => l.comeback).filter(Boolean)).size;   // each missed day once
+    const lifetime = planned.length * FISH.station + comebacks * FISH.comeback + weekBonusPaid.length * FISH.weekBonus;
     const spent = Object.values(owned).reduce((s, o) => s + o.price, 0);
     fish = { balance: Math.max(0, lifetime - spent), lifetime };
   }
@@ -202,22 +208,38 @@ function repair(out) {
     events: events.length === out.events.length ? out.events : events,
   };
 }
+// A save that cannot be read, or read but not repaired, is never written over: this copy starts empty and
+// saves nothing, so the stored text stays exactly as it was.
+let seen = null;   // the saved text this copy last read or wrote; another tab's save shows up as a change
 function load() {
-  canSave = probe();
-  if (!canSave) return fresh();
+  seen = null;
+  canSave = probe();   // when it cannot write (storage full), the save is still read and shown, read only
   let text = null;
-  try { text = localStorage.getItem(KEY); } catch { return fresh(); }
+  try { text = store.getItem(KEY); } catch { canSave = false; return fresh(); }
+  seen = text;
   if (!text) return fresh();
   let saved;
   try { saved = JSON.parse(text); } catch { saved = salvage(text); }
-  if (!isObj(saved)) return fresh();
+  if (!isObj(saved)) { canSave = false; return fresh(); }
   // A save written by a newer Pengyu is shown but never written over by this older copy.
   if (typeof saved.v === 'number' && saved.v > 1) canSave = false;
-  try { return repair(normalize(saved)); } catch { return fresh(); }
+  try { return repair(normalize(saved)); } catch { canSave = false; return fresh(); }
 }
 function save() {
   if (!canSave) return false;
-  try { localStorage.setItem(KEY, JSON.stringify(state)); return true; } catch { canSave = false; return false; }
+  // Never over a save this copy has not read (sync, below, runs before every change; this is the backstop).
+  if (sync()) return false;
+  try { const text = JSON.stringify(state); store.setItem(KEY, text); seen = text; return true; } catch { canSave = false; return false; }
+}
+// Another tab of this browser may have saved since this copy last read. Read again before any change, so
+// the change is made to the newest save and never writes an older one over it. True if it changed.
+export function sync() {
+  let text;
+  try { text = store.getItem(KEY); } catch { return false; }
+  if (text === seen) return false;
+  state = load();
+  for (const fn of listeners) fn({ type: 'sync', saved: canSave });
+  return true;
 }
 
 // The save is read at the end of this file, once every rule the repair uses is defined.
@@ -302,7 +324,10 @@ function lastMissedBefore(t) {
 export function comebackDue(t = today()) {
   const missed = lastMissedBefore(t);
   const lastPlanned = Object.keys(state.log).filter((d) => d < t && state.log[d].kind === 'planned').sort().pop() || '';
-  return missed && lastPlanned < missed ? missed : '';
+  if (!missed || lastPlanned >= missed) return '';
+  // Each missed day pays once. A later day may already have come back from it when today's date is
+  // earlier than a day already logged (a flight west over the date line, or a clock set back).
+  return Object.values(state.log).some((l) => l.comeback === missed) ? '' : missed;
 }
 export const comebackStamps = () => Object.values(state.log).filter((l) => l.comeback).length;
 export const nextExtra = () => EXTRAS.find((e) => !state.extras.some((x) => x.id === e.id)) || null;
@@ -348,6 +373,7 @@ const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
 const isText = (s, max) => typeof s === 'string' && s.trim().length > 0 && s.length <= max;
 // `calendar: true` when the player already saved this plan's calendar file from the summary.
 export function createPlan({ week = planningWeek(), target, days, time, window, place, calendar = false } = {}) {
+  sync();
   if (week !== planningWeek() || planFor(week)) return null;
   const open = openDays(week);
   const picked = [...new Set(Array.isArray(days) ? days : [])].sort();
@@ -373,6 +399,7 @@ export function moveTargets(day) {
   return openDays(monday).filter((d) => !plan.days.includes(d) && !state.log[d]);
 }
 export function moveStation(from, to) {
+  sync();
   if (!moveTargets(from).includes(to)) return null;
   const monday = weekStart(from);
   const plan = planFor(monday);
@@ -387,6 +414,7 @@ export function moveStation(from, to) {
 // next looks-only extra. The first planned workout after a missed planned day also earns a Comeback
 // stamp.
 export function logWorkout() {
+  sync();
   const preview = logPreview();
   if (preview.kind === 'logged' || preview.kind === 'no-plan') return null;
   const t = today();
@@ -431,6 +459,7 @@ export function logWorkout() {
 
 // The calendar file now matches the plan (the week sheet stops asking until a day moves).
 export function markCalendarSaved(monday = shownWeek()) {
+  sync();
   const plan = planFor(monday);
   if (!plan) return null;
   plan.icsSeq = plan.moves.length;
@@ -439,6 +468,7 @@ export function markCalendarSaved(monday = shownWeek()) {
 
 // Covers are applied by the rules above; this records each one once, so Pengu can say so.
 export function announceCovers() {
+  sync();
   const fresh = streakInfo().covered.filter((m) => !state.coversAnnounced.includes(m));
   if (!fresh.length) return [];
   for (const m of fresh) {
@@ -487,6 +517,7 @@ export function unlockStatus(id) {
 export const nextGear = () => GEAR.find((g) => !owns(g.id)) || null;
 
 export function buy(id) {
+  sync();
   const u = unlockById(id);
   const st = unlockStatus(id);
   if (!u || !st || st.state !== 'ready') return null;
@@ -517,6 +548,7 @@ export function isWorn(id) {
   return false;
 }
 export function toggleWear(id) {
+  sync();
   if (!canWear(id)) return null;
   const w = state.wear;
   const on = !isWorn(id);
@@ -528,6 +560,7 @@ export function toggleWear(id) {
   return commit({ type: 'wear', id, on });
 }
 export function setPaint(id) {
+  sync();
   if (!PAINTS.some((p) => p.id === id) || (id !== 'navy' && !owns('paint'))) return null;
   state.wear.paint = id;
   return commit({ type: 'wear', id: `paint-${id}`, on: true });
@@ -738,6 +771,7 @@ export function canRepeat(week = planningWeek()) {
   return Boolean(rv && rv.target && !rv.missing.length && rv.days.length === rv.target);
 }
 export function repeatLastPlan(week = planningWeek()) {
+  sync();
   if (!canRepeat(week)) return null;
   const rv = planReview(week);
   return createPlan({ week, target: rv.target, days: rv.days, time: rv.time, window: rv.window, place: rv.place });
@@ -812,6 +846,7 @@ export function checkBackup(input) {
 
 // Replaces everything saved here with a good backup.
 export function importData(input) {
+  sync();
   const checked = checkBackup(input);
   if (!checked.ok) return checked;
   state = checked.data;
@@ -821,7 +856,7 @@ export function importData(input) {
 }
 
 // These only add a line to the saved events, so the screen does not need to redraw.
-function note(type, details) { logEvent(type, details); save(); }
+function note(type, details) { sync(); logEvent(type, details); save(); }
 export function markBackupSaved() { note('backup_saved', {}); }
 // When a backup of this progress was last saved (from its own record of events), or '' if never.
 export function lastBackupAt() {
@@ -830,20 +865,24 @@ export function lastBackupAt() {
 }
 // At most once a day.
 export function noteAppOpened() {
+  sync();
   const t = today();
   const last = [...state.events].reverse().find((e) => e.type === 'app_opened');
   if (last && last.day === t) return false;
   note('app_opened', { day: t });
   return true;
 }
-export function markTipSeen() { state.tipSeen = true; save(); }
+export function markTipSeen() { sync(); state.tipSeen = true; save(); }
 
 // Start over: forget everything Pengyu saved in this browser, and the old preview's leftovers too.
 const OLD_KEYS = ['pengu.preview.v1', 'pengu.theme'];
 export function reset() {
   for (const key of [KEY, ...OLD_KEYS]) {
-    try { localStorage.removeItem(key); } catch { /* storage blocked: there is nothing saved to forget */ }
+    try { store.removeItem(key); } catch { /* storage blocked: there is nothing saved to forget */ }
   }
+  // Nothing is saved now; a copy that was only showing an unreadable save can start saving again.
+  seen = null;
+  canSave = probe();
   state = fresh();
   for (const fn of listeners) fn({ type: 'reset', saved: canSave });
   return true;

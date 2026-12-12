@@ -15,16 +15,24 @@ const save = (fish, owned = {}) => JSON.stringify({ v: 1, plans: {}, log: {}, fi
 const PRICES = Object.fromEntries([...RULES.gear, ...RULES.train]);
 
 test('I-01 Fish never go negative and a purchase needs the full price: every unlock at every balance from 0 to 300', async () => {
+  // All seven unlocks (each gear piece with the pieces before it already owned), at every balance: 2,107 cases.
   const S = await freshApp('2026-10-26T08:00');
+  const before = (i) => Object.fromEntries(RULES.gear.slice(0, i).map(([g, p]) => [g, { at: '2026-10-01T00:00:00.000Z', price: p }]));
+  const items = [...RULES.gear.map(([id, price], i) => [id, price, before(i)]), ...RULES.train.map(([id, price]) => [id, price, {}])];
+  let cases = 0;
   for (let b = 0; b <= 300; b++) {
-    for (const [id, price] of [...RULES.gear.slice(0, 1), ...RULES.train]) {
-      assert.ok(S.importData(save(b)).ok);
+    for (const [id, price, owned] of items) {
+      assert.ok(S.importData(save(b, owned)).ok);
+      assert.equal(S.state.fish.balance, b);
       const got = Boolean(S.buy(id));
       assert.equal(got, b >= price, `${id} at ${b}`);
-      assert.equal(S.state.fish.balance, got ? b - price : b);
+      assert.equal(S.state.fish.balance, got ? b - price : b, `${id} at ${b}: balance`);
+      assert.equal(Boolean(S.state.owned[id]), got, `${id} at ${b}: owned`);
       assert.ok(S.state.fish.balance >= 0);
+      cases += 1;
     }
   }
+  assert.equal(cases, 2107);
 });
 
 test('I-02 gear only in its order and every price exact: all 5,040 orders of tapping the seven unlocks', async () => {

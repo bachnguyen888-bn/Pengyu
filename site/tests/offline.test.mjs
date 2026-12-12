@@ -86,7 +86,7 @@ test('the privacy page: a stable address, linked from the app, and no scripts or
 
 test('the privacy page names exactly the storage the code uses', () => {
   const code = ['js/boot.js', 'js/pengyu/app.js', 'js/pengyu/state.js'].map(read).join('\n');
-  const keys = new Set([...code.matchAll(/(?:local|session)Storage\.(?:get|set|remove)Item\('([^']+)'/g)].map((m) => m[1]));
+  const keys = new Set([...code.matchAll(/(?:localStorage|sessionStorage|store)\.(?:get|set|remove)Item\('([^']+)'/g)].map((m) => m[1]));
   // Named in code: the splash flag (session) and a check value written and removed at once; the record
   // itself is state.js's KEY. The page describes all three.
   assert.deepEqual([...keys].sort(), ['pengyu.probe', 'pengyu.splash']);

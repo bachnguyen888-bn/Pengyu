@@ -170,4 +170,6 @@ export function initPengyu() {
   };
   setInterval(refresh, 60000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) { S.noteAppOpened(); refresh(); } });
+  // Another tab saved: show its save here at once (every change also reads it again first).
+  window.addEventListener('storage', (e) => { if (e.key === null || e.key === 'pengyu.v1') S.sync(); });
 }

@@ -40,7 +40,8 @@ export function model() {
   M.comebackDue = (t) => {
     const missed = planDays().filter((d) => d < t && !M.log[d]).sort().pop() || '';
     const lastPlanned = Object.keys(M.log).filter((d) => d < t && M.log[d].kind === 'planned').sort().pop() || '';
-    return missed && lastPlanned < missed ? missed : '';
+    // Each missed day pays once, whatever order the days were logged in.
+    return missed && lastPlanned < missed && !Object.values(M.log).some((l) => l.comeback === missed) ? missed : '';
   };
   M.create = (t, week, target, days) => {
     if (week !== M.planning(t) || M.plans[week]) return false;
@@ -132,6 +133,15 @@ export function check(S, M, t, where) {
     const lastDone = sorted.map((d) => Boolean(st.log[d])).lastIndexOf(true);
     assert.equal(r.trainAt, lastDone + 1, msg(`trainAt ${monday}`));
     assert.ok(r.trainAt >= 0 && r.trainAt <= r.stations.length, msg('trainAt in range'));
+  }
+  // Comebacks, checked without the rule that picks them: each missed day pays at most once, only to a
+  // planned workout dated after it. (With the clock set back, the missed day itself can be logged or its
+  // station moved afterwards; neither pays anything twice.)
+  const sources = logs.filter(([, l]) => l.comeback).map(([d, l]) => [d, l.comeback]);
+  assert.equal(new Set(sources.map(([, c]) => c)).size, sources.length, msg(`one comeback paid twice: ${JSON.stringify(sources)}`));
+  for (const [d, c] of sources) {
+    assert.ok(c < d, msg(`comeback on ${d} from ${c}`));
+    assert.equal(st.log[d].kind, 'planned', msg(`comeback on extra ${d}`));
   }
   // Extras never pay and never sit on a planned day.
   for (const [d, l] of logs) if (l.kind === 'extra') assert.ok(!l.comeback && !(st.plans[S.weekStart(d)] || { days: [] }).days.includes(d), msg(`extra ${d}`));
@@ -254,7 +264,9 @@ export async function damaged(seed, { importer } = {}) {
     bad = text.slice(0, cut); how = `cut at ${cut}/${text.length}`;
     // A day's entry is readable when the whole of it ("2026-10-27":{...}) lies before the cut.
     fishSafe = cut > text.indexOf('"weekBonusPaid"') && text.indexOf('"weekBonusPaid"') > 0;
-    kept = Object.keys(good.log).filter((d) => { const at = text.indexOf(`"${d}":{`); const end = text.indexOf('}', at); return at >= 0 && end >= 0 && end < cut && at > text.indexOf('"log":'); });
+    // Searched from the log itself: a plan keyed by the same Monday comes earlier in the text.
+    const logAt = text.indexOf('"log":');
+    kept = Object.keys(good.log).filter((d) => { const at = text.indexOf(`"${d}":{`, logAt); const end = text.indexOf('}', at); return logAt >= 0 && at >= 0 && end >= 0 && end < cut; });
   } else {
     const copy = JSON.parse(text);
     const paths = [];
@@ -294,8 +306,11 @@ export async function damaged(seed, { importer } = {}) {
   assert.ok(st.fish.lifetime <= good.fish.lifetime, `${where}: damage made Fish (${st.fish.lifetime} > ${good.fish.lifetime})`);
   if (fishSafe) assert.deepEqual(st.fish, good.fish, `${where}: Fish changed`);
   try { S.logWorkout(); S.buy('scarf'); S.toggleWear('scarf'); } catch (e) { throw new Error(`${where}: a tap threw ${e.message}`); }
-  assert.ok(Number.isSafeInteger(st.fish.balance) && st.fish.balance >= 0, `${where}: balance after a tap ${JSON.stringify(S.state.fish.balance)}`);
-  return { seed, how, kept: kept.length };
+  assert.ok(Number.isSafeInteger(S.state.fish.balance) && S.state.fish.balance >= 0, `${where}: balance after a tap ${JSON.stringify(S.state.fish.balance)}`);
+  // And what was written after those taps still holds every kept workout: open the app again.
+  const again = await importer();
+  for (const d of kept) assert.ok(again.state.log[d], `${where}: the workout logged on ${d} was lost once the app saved`);
+  return { seed, how, kept: kept.length, logged: Object.keys(good.log).length };
 }
 
 
@@ -305,11 +320,20 @@ if (process.argv[1] && process.argv[1].endsWith('model.mjs')) {
   let copy = 0;
   const importer = () => import(new URL(`../js/pengyu/state.js?fuzz=${++copy}`, import.meta.url));
   let ok = 0; const fails = []; const totals = { logs: 0, plans: 0, owned: 0, steps: 0 };
+  // Damaged saves: a game that saved nothing has nothing to damage, so it is counted apart, never as a pass.
+  const damage = { skipped: 0, withLog: 0, keptChecked: 0 };
   const t0 = Date.now();
   for (let s = first; s < first + runs; s++) {
-    try { if (process.argv[4] === 'damaged') { const r = await damaged(s, { importer }); ok++; continue; } const r = await game(s, { importer, steps: 30 + (s % 91) }); ok++; totals.logs += r.logs; totals.plans += r.plans; totals.owned += r.owned; totals.steps += r.steps; }
+    try {
+      if (process.argv[4] === 'damaged') {
+        const r = await damaged(s, { importer });
+        if (r.skipped) { damage.skipped++; continue; }
+        ok++; if (r.logged) damage.withLog++; damage.keptChecked += r.kept; continue;
+      }
+      const r = await game(s, { importer, steps: 30 + (s % 91) }); ok++; totals.logs += r.logs; totals.plans += r.plans; totals.owned += r.owned; totals.steps += r.steps;
+    }
     catch (e) { fails.push({ seed: s, error: String(e.message).slice(0, 600) }); if (fails.length >= (Number(process.env.MAXFAIL) || 5)) break; }
   }
-  console.log(JSON.stringify({ first, runs, ok, failed: fails.length, ...totals, ms: Date.now() - t0, fails }, null, 1));
+  console.log(JSON.stringify({ first, runs, ok, failed: fails.length, ...(process.argv[4] === 'damaged' ? damage : totals), ms: Date.now() - t0, fails }, null, 1));
   process.exitCode = fails.length ? 1 : 0;
 }

@@ -66,6 +66,25 @@ test('the progress marker and the rail: the cowcatcher tip is where it was, and 
     assert.equal(bw.length, car ? 7 : 5);
     for (const w of bw.filter((x) => x.cx > 0)) assert.equal(w.cy + w.r, 143, `big-train wheel at ${w.cx} stands on y 143`);
   }
+  // The tip is where it is drawn: no transform on the cowcatcher or on any group around it moves it away
+  // from the x the route's numbers expect, and the picture's viewBox puts that x at TRAIN_SHAPE's front.
+  const asDrawn = (html, tip, label) => {
+    const at = html.search(tip);
+    const el = html.slice(html.lastIndexOf('<path', at), html.indexOf('>', at) + 1);
+    assert.doesNotMatch(el, /transform=/, `${label}: the cowcatcher itself is not moved`);
+    const open = [];
+    for (const m of html.slice(0, at).matchAll(/<g\b[^>]*>|<\/g>/g)) { if (m[0] === '</g>') open.pop(); else open.push(m[0]); }
+    for (const g of open) assert.doesNotMatch(g, /transform=/, `${label}: no group around the cowcatcher moves it (${g})`);
+  };
+  for (const car of [false, true]) {
+    const fig = hero({ car });
+    const h = fig.html;
+    asDrawn(h, /L216\.5 230\.6H199Z/, `hero${car ? ' with car' : ''}`);
+    const [x, , w] = fig.attrs.viewBox.split(' ').map(Number);
+    const shape = car ? A.TRAIN_SHAPE.car : A.TRAIN_SHAPE.plain;
+    assert.ok(Math.abs((216.5 - x) / w - shape.front) < 1e-9, `hero${car ? ' with car' : ''}: the tip sits at TRAIN_SHAPE's front`);
+    asDrawn(big({ car }).html, /L288\.4 140H250\.4Z/, `big train${car ? ' with car' : ''}`);
+  }
   // Wheels spin (motion.js turns .py-spokes), so each is drawn as a circle, never an ellipse or a path.
   assert.doesNotMatch(A.heroFigure(PLAIN).html.match(/<g class="py-wheel">[\s\S]*?<\/g>\s*<circle[^>]*>\s*<\/g>/g).join(''), /<ellipse|<path d="M[^"]*[QC]/);
 });
